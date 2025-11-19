@@ -29,7 +29,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// DATA MASTER LENGKAP
 const MASTER_JOB_DATA = [
   { division: 'FINANCE ACCOUNTING TAX', positions: ['Finance Manager', 'Finance Staff'] },
   { division: 'CREATIVE & BRAND', positions: ['Brand & Creative Manager', 'Content Creator Lead', 'Content Creator', 'Graphic Design Lead', 'Graphic Designer', 'Copywriter', 'Socmed Specialist', 'Brand Activation'] },
@@ -65,7 +64,6 @@ export function NewJobForm() {
 
   const [editId, setEditId] = React.useState<number | null>(null);
 
-  // Load existing job data and prefill form
   React.useEffect(() => {
     const jobIdParam = searchParams.get('jobId');
     if (!jobIdParam) return;
@@ -91,7 +89,6 @@ export function NewJobForm() {
     }
   }, [searchParams, form]);
 
-  // LOGIC CASCADING DROPDOWN (Divisi -> Posisi)
   const selectedCategory = form.watch('category');
   
   React.useEffect(() => {
@@ -110,7 +107,6 @@ export function NewJobForm() {
   )?.positions || [];
 
   
-  // FUNGSI SUBMIT (Save as Draft)
   function onSubmit(values: NewJobFormValues) {
     try {
       const raw = localStorage.getItem('job_vacancies');
@@ -118,7 +114,6 @@ export function NewJobForm() {
 
       // Cari data lama jika edit
       const existingJob = editId ? list.find((j: any) => j.id === editId) : null;
-
       const entry = {
         id: editId ?? Date.now(),
         position: values.position,
@@ -129,13 +124,8 @@ export function NewJobForm() {
         requirements: values.requirements,
         
         // LOGIC STATUS & TANGGAL:
-        // 1. Status: Jika baru -> Draft. Jika edit -> Pertahankan status lama.
         status: existingJob ? existingJob.status : 'Draft',
-        
-        // 2. CreatedAt: Dibuat saat pertama kali save.
         createdAt: existingJob ? existingJob.createdAt : new Date().toISOString(),
-        
-        // 3. PublishDate: Jangan diisi saat Save Form. Pertahankan nilai lama jika ada.
         publishDate: existingJob ? existingJob.publishDate : undefined,
       };
 
