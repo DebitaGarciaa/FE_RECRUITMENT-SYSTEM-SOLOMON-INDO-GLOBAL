@@ -4,9 +4,9 @@ import * as React from 'react';
 import * as z from 'zod';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter, useSearchParams } from 'next/navigation'; // <-- Digunakan untuk Redirect + read query
+import { useRouter, useSearchParams } from 'next/navigation';
 
-// ARSITEKTUR FIX: Import Skema & Type dari folder terpisah
+// Import Skema & Type
 import { JobVacancySchema, type NewJobFormValues } from '@/schemas/job.schema';
 
 // Imports Shadcn
@@ -29,8 +29,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-
-// Data Master untuk Cascading Dropdown (Divisi & Posisi)
+// DATA MASTER LENGKAP
 const MASTER_JOB_DATA = [
   { division: 'FINANCE ACCOUNTING TAX', positions: ['Finance Manager', 'Finance Staff'] },
   { division: 'CREATIVE & BRAND', positions: ['Brand & Creative Manager', 'Content Creator Lead', 'Content Creator', 'Graphic Design Lead', 'Graphic Designer', 'Copywriter', 'Socmed Specialist', 'Brand Activation'] },
@@ -48,11 +47,10 @@ const EMPLOYMENT_TYPES = [
   'Full-Time', 'Part-Time', 'Internship', 'Contract'
 ];
 
-
 export function NewJobForm() {
   const router = useRouter(); 
   const searchParams = useSearchParams();
-  // MENGGUNAKAN SKEMA DARI src/schemas/job.schema.ts
+  
   const form = useForm<NewJobFormValues>({
     resolver: zodResolver(JobVacancySchema),
     defaultValues: {
@@ -67,7 +65,7 @@ export function NewJobForm() {
 
   const [editId, setEditId] = React.useState<number | null>(null);
 
-  // If jobId query param present, load existing job data and prefill form
+  // Load existing job data and prefill form
   React.useEffect(() => {
     const jobIdParam = searchParams.get('jobId');
     if (!jobIdParam) return;
@@ -91,27 +89,35 @@ export function NewJobForm() {
     } catch (e) {
       console.error('Failed to load job for edit', e);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams, form]);
 
-  // LOGIC CASCADING DROPDOWN
+  // LOGIC CASCADING DROPDOWN (Divisi -> Posisi)
   const selectedCategory = form.watch('category');
   
   React.useEffect(() => {
-    form.setValue('position', ''); 
-  }, [selectedCategory, form.setValue]);
+    // Reset position jika kategori berubah (kecuali saat pertama load edit)
+    const currentPos = form.getValues('position');
+    const validPositions = MASTER_JOB_DATA.find(d => d.division === selectedCategory)?.positions || [];
+    
+    // Jika posisi saat ini tidak ada di daftar divisi baru, reset
+    if (currentPos && !validPositions.includes(currentPos)) {
+        form.setValue('position', ''); 
+    }
+  }, [selectedCategory, form]);
   
   const filteredPositions = MASTER_JOB_DATA.find(
     (data) => data.division === selectedCategory
   )?.positions || [];
 
   
-  // FUNGSI SUBMIT TUNGGAL: Menggantikan Draft dan Publish
+  // FUNGSI SUBMIT (Save as Draft)
   function onSubmit(values: NewJobFormValues) {
-    // Simpan ke localStorage (sebagai substitute sementara untuk API)
     try {
       const raw = localStorage.getItem('job_vacancies');
       const list: Array<any> = raw ? JSON.parse(raw) : [];
+
+      // Cari data lama jika edit
+      const existingJob = editId ? list.find((j: any) => j.id === editId) : null;
 
       const entry = {
         id: editId ?? Date.now(),
@@ -121,9 +127,16 @@ export function NewJobForm() {
         quota: values.quota,
         description: values.description,
         requirements: values.requirements,
-        // New entries start as Draft; if editing keep previous status
-        status: editId ? (list.find((j: any) => j.id === editId)?.status ?? 'Draft') : 'Draft',
-        createdAt: editId ? (list.find((j: any) => j.id === editId)?.createdAt ?? new Date().toISOString()) : new Date().toISOString(),
+        
+        // LOGIC STATUS & TANGGAL:
+        // 1. Status: Jika baru -> Draft. Jika edit -> Pertahankan status lama.
+        status: existingJob ? existingJob.status : 'Draft',
+        
+        // 2. CreatedAt: Dibuat saat pertama kali save.
+        createdAt: existingJob ? existingJob.createdAt : new Date().toISOString(),
+        
+        // 3. PublishDate: Jangan diisi saat Save Form. Pertahankan nilai lama jika ada.
+        publishDate: existingJob ? existingJob.publishDate : undefined,
       };
 
       if (editId) {
@@ -134,19 +147,18 @@ export function NewJobForm() {
         localStorage.setItem('job_vacancies', JSON.stringify(list));
       }
 
-      // Inform user and redirect ke manajemen lowongan
-      alert(editId ? 'Job Vacancy Updated! Redirecting to Job Management List...' : 'Job Vacancy Saved! Redirecting to Job Management List...');
+      alert(editId ? 'Job Vacancy Updated!' : 'Job Vacancy Saved as Draft!');
       router.push('/hr/jobs');
     } catch (e) {
       console.error('Failed to save job vacancy', e);
-      alert('Failed to save job. See console for details.');
+      alert('Failed to save job.');
     }
   }
 
   return (
     <Card className="w-full max-w-2xl mx-auto bg-white text-gray-900 shadow-xl rounded-xl">
       <CardHeader>
-        <CardTitle>Job Details</CardTitle>
+        <CardTitle>{editId ? 'Edit Job Post' : 'Create New Job Post'}</CardTitle>
       </CardHeader>
 
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -208,7 +220,7 @@ export function NewJobForm() {
             )}
           </div>
 
-          {/* 3. Employment Type (Select) */}
+          {/* 3. Employment Type */}
           <div className="space-y-2 w-full">
             <Label>Employment Type*</Label>
             <Controller
@@ -227,12 +239,9 @@ export function NewJobForm() {
                 </Select>
               )}
             />
-            {form.formState.errors.employmentType && (
-              <p className="text-sm text-red-500 text-left mt-1">{form.formState.errors.employmentType.message}</p>
-            )}
           </div>
           
-          {/* 4. Quota (Number Input) */}
+          {/* 4. Quota */}
           <div className="space-y-2 w-full">
             <Label htmlFor="quota">Quota Amount (Number)*</Label>
             <Input
@@ -243,24 +252,18 @@ export function NewJobForm() {
               {...form.register('quota')}
               className="w-full"
             />
-            {form.formState.errors.quota && (
-              <p className="text-sm text-red-500 text-left mt-1">{form.formState.errors.quota.message}</p>
-            )}
           </div>
 
-          {/* 5. Job Description */}
+          {/* 5. Description */}
           <div className="space-y-2 w-full">
             <Label htmlFor="description">Job Description*</Label>
             <Textarea
               id="description"
-              placeholder="Write complete job description..."
               rows={4}
+              placeholder="Describe the role, responsibilities..."
               {...form.register('description')}
               className="w-full"
             />
-            {form.formState.errors.description && (
-              <p className="text-sm text-red-500 text-left mt-1">{form.formState.errors.description.message}</p>
-            )}
           </div>
 
           {/* 6. Requirements */}
@@ -268,23 +271,16 @@ export function NewJobForm() {
             <Label htmlFor="requirements">Requirements*</Label>
             <Textarea
               id="requirements"
-              placeholder="Write qualification and requirements..."
               rows={4}
+              placeholder="List qualifications, skills..."
               {...form.register('requirements')}
               className="w-full"
             />
-            {form.formState.errors.requirements && (
-              <p className="text-sm text-red-500 text-left mt-1">{form.formState.errors.requirements.message}</p>
-            )}
           </div>
         </CardContent>
         
-        {/* 7. BUTTON FINAL (Hanya satu tombol Save) */}
         <CardFooter className="pt-6 flex justify-center">
-          <Button 
-            type="submit" // Tipe submit akan memicu validasi form
-            className="bg-blue-600 hover:bg-blue-700 w-full max-w-sm"
-          >
+          <Button type="submit" className="bg-blue-600 hover:bg-blue-700 w-full max-w-sm">
             Save Job Post
           </Button>
         </CardFooter>
