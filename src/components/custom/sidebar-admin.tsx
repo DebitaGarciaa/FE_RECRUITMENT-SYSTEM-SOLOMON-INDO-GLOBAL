@@ -29,7 +29,7 @@ export function SidebarAdmin() {
         {/* MENU JOB POST YANG SUDAH DIPERBAIKI */}
         <JobPostsMenu />
         
-        <Link href="#" className="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-50">
+        <Link href="/hr/talent-pool" className={`flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-50 ${usePathname()?.startsWith('/hr/talent-pool') ? 'bg-blue-50 text-blue-700' : ''}`}>
           <ClipboardList className="h-4 w-4 text-gray-600" />
           <span className="text-sm text-gray-700">Talent Pool</span>
         </Link>
