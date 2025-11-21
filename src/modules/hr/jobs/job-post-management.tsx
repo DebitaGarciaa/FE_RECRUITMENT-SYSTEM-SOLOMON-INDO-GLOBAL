@@ -2,48 +2,25 @@
 
 import * as React from 'react';
 import { 
-  Search, 
-  MoreHorizontal, 
-  Trash2, 
-  Edit, 
-  XCircle, 
-  Users, 
-  Copy, 
-  Lock, 
-  UploadCloud,
-  RotateCcw,
-  AlertCircle 
+  Search, MoreHorizontal, Trash2, Edit, Users, Copy, Lock, UploadCloud, RotateCcw, AlertCircle 
 } from 'lucide-react'; 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner'; 
 
-import SidebarAdmin from '@/components/custom/sidebar-admin';
+import SidebarAdmin from '@/components/custom/sidebar-admin'; 
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"; 
 
 import { JobDetailsModal } from './components/job-details-modal'; 
@@ -74,7 +51,7 @@ type JobVacancy = {
   status?: string;
   createdAt?: string;
   publishDate?: string;
-  hired?: number;          
+  hired?: number;           
   applicantCount?: number; 
 };
 
@@ -93,19 +70,17 @@ export function JobPostManagement() {
 
   const [selectedDivision, setSelectedDivision] = React.useState<string>('');
   const [selectedPosition, setSelectedPosition] = React.useState<string>('');
-  const [searchQuery, setSearchQuery] = React.useState<string>(''); // State untuk Search
+  const [searchQuery, setSearchQuery] = React.useState<string>(''); 
 
   React.useEffect(() => {
     try {
       const raw = localStorage.getItem('job_vacancies');
       let list = raw ? (JSON.parse(raw) as JobVacancy[]) : [];
-      
       list = list.map(job => ({
         ...job,
         hired: job.hired ?? 0, 
         applicantCount: job.applicantCount ?? 0 
       }));
-
       setJobRows(list);
     } catch (e) {
       console.error('Failed to parse job_vacancies from localStorage', e);
@@ -117,11 +92,7 @@ export function JobPostManagement() {
 
   function formatDate(dateString?: string) {
     if (!dateString) return '-';
-    return new Date(dateString).toLocaleDateString('en-GB', { 
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    });
+    return new Date(dateString).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function updateLocalStorage(updatedRows: JobVacancy[]) {
@@ -129,7 +100,6 @@ export function JobPostManagement() {
     localStorage.setItem('job_vacancies', JSON.stringify(updatedRows));
   }
 
-  // --- ACTIONS ---
   function handlePublish(id: number) {
     const job = jobRows.find(r => r.id === id);
     if(!job) return;
@@ -177,10 +147,8 @@ export function JobPostManagement() {
       hired: 0, 
       applicantCount: r.applicantCount 
     } : r);
-
     updateLocalStorage(updatedRows);
     setReopenDialog({ isOpen: false, job: null });
-
     if (resetQuota) {
       toast.success(`Success: Job reopened. Hired count reset to 0, Quota reset to 0.`);
     } else {
@@ -217,13 +185,8 @@ export function JobPostManagement() {
   }
 
   const filteredData = jobRows.filter((job) => {
-    const matchDivision = selectedDivision && selectedDivision !== 'all' 
-      ? job.category === selectedDivision 
-      : true;
-
-    const matchPosition = selectedPosition && selectedPosition !== 'all' 
-      ? job.position === selectedPosition 
-      : true;
+    const matchDivision = selectedDivision && selectedDivision !== 'all' ? job.category === selectedDivision : true;
+    const matchPosition = selectedPosition && selectedPosition !== 'all' ? job.position === selectedPosition : true;
     
     let matchTab = true;
     if (currentTab === 'draft') matchTab = job.status === 'Draft';
@@ -231,9 +194,7 @@ export function JobPostManagement() {
     else if (currentTab === 'active') matchTab = job.status === 'Open'; 
 
     const searchLower = searchQuery.toLowerCase();
-    const matchSearch = 
-      job.position.toLowerCase().includes(searchLower) || 
-      job.category.toLowerCase().includes(searchLower);
+    const matchSearch = job.position.toLowerCase().includes(searchLower) || job.category.toLowerCase().includes(searchLower);
 
     return matchDivision && matchPosition && matchTab && matchSearch;
   });
@@ -248,176 +209,155 @@ export function JobPostManagement() {
           {hired} <span className="text-gray-500">/ {quota}</span>
         </div>
         <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
-          <div 
-            className="h-full bg-blue-600 rounded-full transition-all duration-500" 
-            style={{ width: `${percentage}%` }} 
-          />
+          <div className="h-full bg-blue-600 rounded-full transition-all duration-500" style={{ width: `${percentage}%` }} />
         </div>
       </div>
     );
   };
 
   return (
-    <div className="flex gap-6">
-      <SidebarAdmin />
-      <div className="flex-1 space-y-6">
-      <JobDetailsModal isOpen={isViewModalOpen} onClose={() => setIsViewModalOpen(false)} jobData={currentJob} />
+    <div className="flex h-screen overflow-hidden bg-blue-50">
       
-      {/* DIALOGS */}
-      <Dialog open={reopenDialog.isOpen} onOpenChange={(open) => !open && setReopenDialog({isOpen: false, job: null})}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="mx-auto bg-blue-100 p-3 rounded-full mb-2">
-              <UploadCloud className="h-6 w-6 text-blue-600" />
+      <SidebarAdmin />
+
+      <main className="flex-1 overflow-y-auto p-8">
+        <div className="space-y-6">
+        
+        <JobDetailsModal isOpen={isViewModalOpen} onClose={() => setIsViewModalOpen(false)} jobData={currentJob} />
+        
+        <Dialog open={reopenDialog.isOpen} onOpenChange={(open) => !open && setReopenDialog({isOpen: false, job: null})}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <div className="mx-auto bg-blue-100 p-3 rounded-full mb-2"><UploadCloud className="h-6 w-6 text-blue-600" /></div>
+              <DialogTitle className="text-center text-xl">Re-open Job Post?</DialogTitle>
+              <DialogDescription className="text-center pt-2">
+                You will reopen <span className="font-semibold text-black">'{reopenDialog.job?.position}'</span>. 
+                This will start a new hiring cycle.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex items-center space-x-2 py-4 justify-center">
+              <Checkbox id="reset-quota" checked={resetQuota} onCheckedChange={(checked) => setResetQuota(checked as boolean)} />
+              <Label htmlFor="reset-quota" className="text-sm font-medium leading-none">Yes, reset quota target to 0</Label>
             </div>
-            <DialogTitle className="text-center text-xl">Re-open Job Post?</DialogTitle>
-            <DialogDescription className="text-center pt-2">
-              You will reopen <span className="font-semibold text-black">'{reopenDialog.job?.position}'</span>. 
-              This will start a new hiring cycle (Hired count resets to 0). Total applicants history will be preserved.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex items-center space-x-2 py-4 justify-center">
-            <Checkbox id="reset-quota" checked={resetQuota} onCheckedChange={(checked) => setResetQuota(checked as boolean)} />
-            <Label htmlFor="reset-quota" className="text-sm font-medium leading-none">Yes, reset quota target to 0</Label>
-          </div>
-          <DialogFooter className="sm:justify-center gap-2">
-             <Button variant="outline" onClick={() => setReopenDialog({isOpen: false, job: null})}>Cancel</Button>
-             <Button className="bg-blue-600 hover:bg-blue-700" onClick={confirmReopen}>Confirm & Re-open</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter className="sm:justify-center gap-2">
+               <Button variant="outline" onClick={() => setReopenDialog({isOpen: false, job: null})}>Cancel</Button>
+               <Button className="bg-blue-600 hover:bg-blue-700" onClick={confirmReopen}>Confirm & Re-open</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-      <Dialog open={deleteDialog.isOpen} onOpenChange={(open) => !open && setDeleteDialog({isOpen: false, job: null})}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="mx-auto bg-red-100 p-3 rounded-full mb-2">
-              <AlertCircle className="h-6 w-6 text-red-600" />
-            </div>
-            <DialogTitle className="text-center text-xl">Are you absolutely sure?</DialogTitle>
-            <DialogDescription className="text-center pt-2">
-              This action cannot be undone. It will permanently delete <span className="font-semibold text-black">'{deleteDialog.job?.position}'</span>.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="sm:justify-center gap-2 pt-4">
-             <Button variant="outline" onClick={() => setDeleteDialog({isOpen: false, job: null})}>Cancel</Button>
-             <Button variant="destructive" className="bg-red-600 hover:bg-red-700" onClick={confirmDelete}>Delete</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <Dialog open={deleteDialog.isOpen} onOpenChange={(open) => !open && setDeleteDialog({isOpen: false, job: null})}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <div className="mx-auto bg-red-100 p-3 rounded-full mb-2"><AlertCircle className="h-6 w-6 text-red-600" /></div>
+              <DialogTitle className="text-center text-xl">Are you absolutely sure?</DialogTitle>
+              <DialogDescription className="text-center pt-2">
+                This action cannot be undone. It will permanently delete <span className="font-semibold text-black">'{deleteDialog.job?.position}'</span>.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="sm:justify-center gap-2 pt-4">
+               <Button variant="outline" onClick={() => setDeleteDialog({isOpen: false, job: null})}>Cancel</Button>
+               <Button variant="destructive" className="bg-red-600 hover:bg-red-700" onClick={confirmDelete}>Delete</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
-      <div>
-        <h1 className="text-3xl font-bold">{getPageTitle()}</h1>
-        <p className="text-gray-600">Create, edit, and manage {currentTab || 'all'} company job vacancies.</p>
-      </div>
-
-      {/* CONTROL BAR */}
-      <div className="flex justify-between items-center space-x-4 p-4 bg-white rounded-lg shadow-sm border">
-        <div className="flex items-center space-x-4">
-          {/* SEARCH INPUT */}
-          <div className="relative w-72">
-            <Input 
-              placeholder="Search jobs or divisions..." 
-              className="pl-8" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-          </div>
-          
-          {/* SELECT DIVISION */}
-          <Select onValueChange={(val) => { setSelectedDivision(val); setSelectedPosition('all'); }}>
-            <SelectTrigger className="w-[200px] text-sm"><SelectValue placeholder="Select Division" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="font-semibold text-blue-600">All Divisions</SelectItem>
-              {MASTER_JOB_DATA.map(d => (<SelectItem key={d.division} value={d.division}>{d.division}</SelectItem>))}
-            </SelectContent>
-          </Select>
-
-          {/* SELECT POSITION */}
-          <Select 
-            disabled={!selectedDivision || selectedDivision === 'all'} 
-            onValueChange={setSelectedPosition} 
-            value={selectedPosition}
-          >
-            <SelectTrigger className="w-[200px] text-sm"><SelectValue placeholder={selectedDivision && selectedDivision !== 'all' ? "Select Position" : "All Positions"} /></SelectTrigger>
-            <SelectContent>
-               <SelectItem value="all" className="font-semibold text-blue-600">All Positions</SelectItem>
-               {filteredPositionsForFilter.map(pos => (<SelectItem key={pos} value={pos}>{pos}</SelectItem>))}
-            </SelectContent>
-          </Select>
-          
-          {/* SELECT STATUS (STATIC FILTER) */}
-          <Select>
-            <SelectTrigger className="w-[120px] text-sm"><SelectValue placeholder="Status" /></SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map(status => (<SelectItem key={status} value={status.toLowerCase()}>{status}</SelectItem>))}
-            </SelectContent>
-          </Select>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">{getPageTitle()}</h1>
+          <p className="text-gray-600 mt-1">Create, edit, and manage {currentTab || 'all'} company job vacancies.</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 whitespace-nowrap" onClick={() => router.push('/hr/jobs/new')}>+ Add New Job</Button>
-      </div>
 
-      {/* TABLE */}
-      <Card className="shadow-lg">
-        <CardHeader className="grid grid-cols-7 gap-4 font-semibold text-gray-700 border-b pb-3">
-          <div>Position</div>
-          <div>Status</div>
-          <div>Category</div>
-          <div>Hired (Quota)</div>
-          <div>Posted Date</div>
-          <div>Total Applicants</div>
-          <div className="text-right">Actions</div>
-        </CardHeader>
-
-        <CardContent className="divide-y p-0">
-          {filteredData && filteredData.length > 0 ? (
-            filteredData.map((row, index) => (
-              <div key={row.id} className={`grid grid-cols-7 gap-4 py-3 px-6 text-gray-800 items-center ${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}`}>
-                <div className="font-medium truncate" title={row.position}>{row.position}</div>
-                <div className={row.status === 'Open' ? 'font-medium text-green-600' : (row.status === 'Closed' ? 'text-red-500' : 'text-gray-500')}>{row.status}</div>
-                <div className="truncate" title={row.category}>{row.category}</div>
-                <div>{renderHiredQuota(row.hired, row.quota)}</div>
-                <div className="text-sm text-gray-600">{row.publishDate ? formatDate(row.publishDate) : '-'}</div>
-                <div className="pl-4 font-medium">{row.applicantCount || 0}</div>
-                
-                <div className="flex items-center justify-end">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-[200px]">
-                      <DropdownMenuItem onClick={() => handleView(row)}><Users className="mr-2 h-4 w-4" /> View Applicants</DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleEdit(row.id)}><Edit className="mr-2 h-4 w-4" /> Edit Job Post</DropdownMenuItem>
-                      {row.status === 'Draft' && (
-                         <DropdownMenuItem onClick={() => handlePublish(row.id)} className="text-green-600 focus:text-green-700"><UploadCloud className="mr-2 h-4 w-4" /> Publish Job Post</DropdownMenuItem>
-                      )}
-                      {row.status === 'Open' && (
-                        <DropdownMenuItem onClick={() => handleClose(row.id)} className="text-orange-600 focus:text-orange-700"><Lock className="mr-2 h-4 w-4" /> Change Status to Closed</DropdownMenuItem>
-                      )}
-                      {row.status === 'Closed' && (
-                        <DropdownMenuItem onClick={() => onReopenClick(row)} className="text-blue-600 focus:text-blue-700"><RotateCcw className="mr-2 h-4 w-4" /> Re-open Job Post</DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem onClick={() => handleDuplicate(row)}><Copy className="mr-2 h-4 w-4" /> Duplicate Job Post</DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onClick={() => onDeleteClick(row)} className="text-red-600 focus:text-red-700"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="py-12 px-6 text-center text-gray-500">
-               {currentTab ? `No ${currentTab} job postings found.` : 'No active job postings found matching your filters.'}
+        <div className="flex justify-between items-center space-x-4 p-4 bg-white rounded-lg shadow-sm border border-gray-100">
+          <div className="flex items-center space-x-4">
+            <div className="relative w-72">
+              <Input placeholder="Search jobs or divisions..." className="pl-8" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
             </div>
-          )}
-        </CardContent>
-      </Card>
-      <div className="flex justify-end items-center space-x-2 text-sm text-gray-600">
-        <Button variant="outline" size="sm" disabled>Previous</Button>
-        <span className="px-2 font-medium">1</span>
-        <Button variant="outline" size="sm" disabled>Next</Button>
-      </div>
-    </div>
+            <Select onValueChange={(val) => { setSelectedDivision(val); setSelectedPosition('all'); }}>
+              <SelectTrigger className="w-[200px] text-sm"><SelectValue placeholder="Select Division" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="font-semibold text-blue-600">All Divisions</SelectItem>
+                {MASTER_JOB_DATA.map(d => (<SelectItem key={d.division} value={d.division}>{d.division}</SelectItem>))}
+              </SelectContent>
+            </Select>
+            <Select disabled={!selectedDivision || selectedDivision === 'all'} onValueChange={setSelectedPosition} value={selectedPosition}>
+              <SelectTrigger className="w-[200px] text-sm"><SelectValue placeholder={selectedDivision && selectedDivision !== 'all' ? "Select Position" : "All Positions"} /></SelectTrigger>
+              <SelectContent>
+                 <SelectItem value="all" className="font-semibold text-blue-600">All Positions</SelectItem>
+                 {filteredPositionsForFilter.map(pos => (<SelectItem key={pos} value={pos}>{pos}</SelectItem>))}
+              </SelectContent>
+            </Select>
+            <Select>
+              <SelectTrigger className="w-[120px] text-sm"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map(status => (<SelectItem key={status} value={status.toLowerCase()}>{status}</SelectItem>))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button className="bg-blue-600 hover:bg-blue-700 whitespace-nowrap" onClick={() => router.push('/hr/jobs/new')}>+ Add New Job</Button>
+        </div>
+
+        <Card className="shadow-lg border border-gray-100 bg-white">
+          <CardHeader className="grid grid-cols-7 gap-4 font-semibold text-gray-700 border-b pb-3">
+            <div>Position</div>
+            <div>Status</div>
+            <div>Category</div>
+            <div>Hired (Quota)</div>
+            <div>Posted Date</div>
+            <div>Total Applicants</div>
+            <div className="text-right">Actions</div>
+          </CardHeader>
+
+          <CardContent className="divide-y p-0">
+            {filteredData && filteredData.length > 0 ? (
+              filteredData.map((row, index) => (
+                <div key={row.id} className={`grid grid-cols-7 gap-4 py-3 px-6 text-gray-800 items-center ${index % 2 === 1 ? 'bg-blue-50/30' : 'bg-white'}`}>
+                  <div className="font-medium truncate" title={row.position}>{row.position}</div>
+                  <div className={row.status === 'Open' ? 'font-medium text-green-600' : (row.status === 'Closed' ? 'text-red-500' : 'text-gray-500')}>{row.status}</div>
+                  <div className="truncate" title={row.category}>{row.category}</div>
+                  <div>{renderHiredQuota(row.hired, row.quota)}</div>
+                  <div className="text-sm text-gray-600">{row.publishDate ? formatDate(row.publishDate) : '-'}</div>
+                  <div className="pl-4 font-medium">{row.applicantCount || 0}</div>
+                  <div className="flex items-center justify-end">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0"><MoreHorizontal className="h-4 w-4" /></Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-[200px]">
+                        <DropdownMenuItem onClick={() => handleView(row)}><Users className="mr-2 h-4 w-4" /> View Applicants</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEdit(row.id)}><Edit className="mr-2 h-4 w-4" /> Edit Job Post</DropdownMenuItem>
+                        {row.status === 'Draft' && (
+                           <DropdownMenuItem onClick={() => handlePublish(row.id)} className="text-green-600 focus:text-green-700"><UploadCloud className="mr-2 h-4 w-4" /> Publish Job Post</DropdownMenuItem>
+                        )}
+                        {row.status === 'Open' && (
+                          <DropdownMenuItem onClick={() => handleClose(row.id)} className="text-orange-600 focus:text-orange-700"><Lock className="mr-2 h-4 w-4" /> Change Status to Closed</DropdownMenuItem>
+                        )}
+                        {row.status === 'Closed' && (
+                          <DropdownMenuItem onClick={() => onReopenClick(row)} className="text-blue-600 focus:text-blue-700"><RotateCcw className="mr-2 h-4 w-4" /> Re-open Job Post</DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem onClick={() => handleDuplicate(row)}><Copy className="mr-2 h-4 w-4" /> Duplicate Job Post</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => onDeleteClick(row)} className="text-red-600 focus:text-red-700"><Trash2 className="mr-2 h-4 w-4" /> Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="py-12 px-6 text-center text-gray-500">
+                 {currentTab ? `No ${currentTab} job postings found.` : 'No active job postings found matching your filters.'}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        <div className="flex justify-end items-center space-x-2 text-sm text-gray-600">
+          <Button variant="outline" size="sm" disabled>Previous</Button>
+          <span className="px-2 font-medium">1</span>
+          <Button variant="outline" size="sm" disabled>Next</Button>
+        </div>
+        </div>
+      </main>
     </div>
   );
 }
