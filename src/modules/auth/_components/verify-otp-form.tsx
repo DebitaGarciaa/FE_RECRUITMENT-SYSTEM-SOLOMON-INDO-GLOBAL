@@ -1,13 +1,11 @@
 'use client';
 
 import * as React from 'react'; 
-// Hapus import z dari 'zod' lokal
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-// Import Skema terpusat
 import { VerifyCodeSchema, TVerifyCodeSchema } from '@/schemas/auth.schema'; 
 
-// Import komponen UI (tidak berubah)
+// Import komponen UI
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -24,15 +22,13 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// Hapus definisi tipe formSchema lokal
-
 export function VerifyOtpForm({ email }: { email?: string }) { 
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<TVerifyCodeSchema>({ // Gunakan TVerifyCodeSchema
-    resolver: zodResolver(VerifyCodeSchema), // Gunakan VerifyCodeSchema
+  } = useForm<TVerifyCodeSchema>({
+    resolver: zodResolver(VerifyCodeSchema),
     defaultValues: {
       otpCode: '',
     },
@@ -43,48 +39,44 @@ export function VerifyOtpForm({ email }: { email?: string }) {
   const [isTimerActive, setIsTimerActive] = React.useState(true);
 
   React.useEffect(() => {
-    // Hanya jalankan jika timer aktif
     if (!isTimerActive) return;
-
-    // Jika timer sudah 0, hentikan
     if (timer === 0) {
       setIsTimerActive(false);
       return;
     }
 
-    // Atur interval untuk mengurangi timer 1 detik
     const intervalId = setInterval(() => {
       setTimer((prevTimer) => prevTimer - 1);
     }, 1000);
 
-    // Hentikan interval saat komponen di-unmount
     return () => clearInterval(intervalId);
   }, [timer, isTimerActive]);
 
   const handleResendCode = () => {
     // TODO: Tambahkan logic untuk kirim ulang API OTP di sini
     console.log("Resending OTP...");
-    
-    // Mulai ulang timer
     setTimer(59);
     setIsTimerActive(true);
   };
   // Logika Timer Selesai
 
-  function onSubmit(values: TVerifyCodeSchema) { // Gunakan TVerifyCodeSchema
+  function onSubmit(values: TVerifyCodeSchema) {
     // TODO: Implement OTP verification logic (API call)
     console.log(values);
-    // Asumsi: Sukses verifikasi email lalu lanjut ke login
+    // Contoh: Asumsi sukses, lanjut ke login
     // router.push('/login'); 
   }
 
   return (
-    <Card className="w-full max-w-md bg-[#111827] text-white border-0 shadow-lg rounded-2xl p-8">
+    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
+    <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       <CardHeader className="text-center p-0">
         <CardTitle className="text-3xl font-bold">Verify Your Email</CardTitle>
-        <CardDescription className="text-gray-400 pt-2">
+        <CardDescription className="text-gray-600 pt-2">
           we've sent a 6-digit code to{' '}
-          <span className="font-bold text-white">{email || 'your email'}</span>.          <br />
+          {/* Ubah text-white menjadi text-gray-900 agar kontras */}
+          <span className="font-bold text-gray-900">{email || 'your email'}</span>. 
+          <br />
           Enter the code below.
         </CardDescription>
       </CardHeader>
@@ -92,7 +84,7 @@ export function VerifyOtpForm({ email }: { email?: string }) {
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent className="p-0 pt-8 space-y-8">
           <div className="flex flex-col items-center space-y-4">
-            <Label htmlFor="otp-input" className="text-white">Verification Code</Label>
+            <Label htmlFor="otp-input" className="text-gray-700">Verification Code</Label>
             
             <Controller
               control={control}
@@ -103,27 +95,28 @@ export function VerifyOtpForm({ email }: { email?: string }) {
                   maxLength={6}
                   {...field}
                 >
-                  <InputOTPGroup className="bg-white rounded-md">
-                    <InputOTPSlot index={0} className="text-gray-900" />
-                    <InputOTPSlot index={1} className="text-gray-900" />
-                    <InputOTPSlot index={2} className="text-gray-900" />
-                    <InputOTPSlot index={3} className="text-gray-900" />
-                    <InputOTPSlot index={4} className="text-gray-900" />
-                    <InputOTPSlot index={5} className="text-gray-900" />
+                  {/* Styling InputOTPGroup dihilangkan, biarkan default Shadcn/Tailwind agar rapi */}
+                  <InputOTPGroup> 
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
                   </InputOTPGroup>
                 </InputOTP>
               )}
             />
 
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-600 text-sm">
               Please enter the one-time password sent to your email.
             </p>
             {errors.otpCode && (
-              <p className="text-red-400 text-sm">{errors.otpCode.message}</p>
+              <p className="text-red-600 text-sm">{errors.otpCode.message}</p>
             )}
           </div>
 
-          <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600">
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 shadow-md">
             Verify & Create Account
           </Button>
         </CardContent>
@@ -131,21 +124,24 @@ export function VerifyOtpForm({ email }: { email?: string }) {
 
       <CardFooter className="flex-col p-0 pt-8">
         <div className="flex justify-between text-sm w-full">
-          <div className="text-gray-400">
+          {/* Link Resend Code */}
+          <div className="text-gray-600">
             Not receiving the code?
             <Button
               variant="link"
               type="button"
-              className="p-1 h-auto text-white disabled:text-gray-500 disabled:no-underline"
+              className="p-1 h-auto text-blue-600 disabled:text-gray-500 disabled:no-underline"
               onClick={handleResendCode}
               disabled={isTimerActive} // Tombol disable saat timer jalan
             >
               Resend Code {isTimerActive && `(00:${timer < 10 ? '0' : ''}${timer})`}
             </Button>
           </div>
-          <div className="text-gray-400">
+          {/* Link Back */}
+          <div className="text-gray-600">
             Wrong email?
-            <Button variant="link" type="button" className="p-1 h-auto text-white">
+            {/* Link diubah ke warna biru branding */}
+            <Button variant="link" type="button" className="p-1 h-auto text-blue-600">
               Back
             </Button>
           </div>

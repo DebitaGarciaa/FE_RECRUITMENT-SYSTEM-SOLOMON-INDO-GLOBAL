@@ -1,15 +1,13 @@
 'use client';
 
 import * as React from 'react';
-// Hapus import z dari 'zod' lokal
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
-// Import Skema terpusat
 import { VerifyCodeSchema, TVerifyCodeSchema } from '@/schemas/auth.schema'; 
 
-// Import komponen UI (tidak berubah)
+// Import komponen UI
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -26,8 +24,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// Hapus definisi tipe formSchema lokal
-
 // Terima 'email' sebagai prop
 export function VerifyResetForm({ email }: { email?: string }) {
   const router = useRouter();
@@ -35,8 +31,8 @@ export function VerifyResetForm({ email }: { email?: string }) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<TVerifyCodeSchema>({ // Gunakan TVerifyCodeSchema
-    resolver: zodResolver(VerifyCodeSchema), // Gunakan VerifyCodeSchema
+  } = useForm<TVerifyCodeSchema>({
+    resolver: zodResolver(VerifyCodeSchema),
     defaultValues: {
       otpCode: '',
     },
@@ -65,22 +61,22 @@ export function VerifyResetForm({ email }: { email?: string }) {
   };
 
   // Submit Handler
-  function onSubmit(values: TVerifyCodeSchema) { // Gunakan TVerifyCodeSchema
+  function onSubmit(values: TVerifyCodeSchema) {
     // TODO: Panggil API untuk verifikasi reset code
     console.log(values);
     
     // Asumsi sukses, kita pindah ke halaman 'Set Password'
-    // Kita lempar email & OTP-nya agar aman
     router.push(`/set-new-password?email=${email}&code=${values.otpCode}`);
   }
 
   return (
-    <Card className="w-full max-w-md bg-[#111827] text-white border-0 shadow-lg rounded-2xl p-8">
+    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
+    <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       <CardHeader className="text-center p-0">
         <CardTitle className="text-3xl font-bold">Check Your Email</CardTitle>
-        <CardDescription className="text-gray-400 pt-2">
+        <CardDescription className="text-gray-600 pt-2">
           We've sent a 6-digit code to{' '}
-          <span className="font-bold text-white">{email || 'your email'}</span>.
+          <span className="font-bold text-gray-900">{email || 'your email'}</span>.
           <br />
           Enter the code below to reset your password.
         </CardDescription>
@@ -89,7 +85,7 @@ export function VerifyResetForm({ email }: { email?: string }) {
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent className="p-0 pt-8 space-y-8">
           <div className="flex flex-col items-center space-y-4">
-            <Label htmlFor="otp-input" className="text-white">Verification Code</Label>
+            <Label htmlFor="otp-input" className="text-gray-700">Verification Code</Label>
             
             <Controller
               control={control}
@@ -98,30 +94,30 @@ export function VerifyResetForm({ email }: { email?: string }) {
                 <InputOTP
                   id="otp-input"
                   maxLength={6}
-                  pattern={REGEXP_ONLY_DIGITS} // <-- Validasi hanya angka
+                  pattern={REGEXP_ONLY_DIGITS} // Validasi hanya angka
                   {...field}
                 >
-                  <InputOTPGroup className="bg-white rounded-md">
-                    <InputOTPSlot index={0} className="text-gray-900" />
-                    <InputOTPSlot index={1} className="text-gray-900" />
-                    <InputOTPSlot index={2} className="text-gray-900" />
-                    <InputOTPSlot index={3} className="text-gray-900" />
-                    <InputOTPSlot index={4} className="text-gray-900" />
-                    <InputOTPSlot index={5} className="text-gray-900" />
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
                   </InputOTPGroup>
                 </InputOTP>
               )}
             />
             
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-600 text-sm">
               Please enter the one-time password sent to your email.
             </p>
             {errors.otpCode && (
-              <p className="text-red-400 text-sm">{errors.otpCode.message}</p>
+              <p className="text-red-600 text-sm">{errors.otpCode.message}</p>
             )}
           </div>
 
-          <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600">
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 shadow-md">
             Verify Code
           </Button>
         </CardContent>
@@ -129,21 +125,22 @@ export function VerifyResetForm({ email }: { email?: string }) {
 
       <CardFooter className="flex-col p-0 pt-8">
         <div className="flex justify-between text-sm w-full">
-          <div className="text-gray-400">
+          {/* Link Resend Code */}
+          <div className="text-gray-600">
             Not receiving the code?
             <Button
               variant="link"
               type="button"
-              className="p-1 h-auto text-white disabled:text-gray-500 disabled:no-underline"
+              className="p-1 h-auto text-blue-600 disabled:text-gray-500 disabled:no-underline"
               onClick={handleResendCode}
               disabled={isTimerActive}
             >
               Resend Code {isTimerActive && `(00:${timer < 10 ? '0' : ''}${timer})`}
             </Button>
           </div>
-          {/* Kita ganti "Wrong email?" jadi "Back to Login" */}
-          <div className="text-gray-400">
-            <Button variant="link" type="button" className="p-1 h-auto text-white" onClick={() => router.push('/login')}>
+          {/* Link Back to Login */}
+          <div className="text-gray-600">
+            <Button variant="link" type="button" className="p-1 h-auto text-blue-600" onClick={() => router.push('/login')}>
               Back to Login
             </Button>
           </div>

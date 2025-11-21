@@ -1,16 +1,15 @@
 'use client';
 
-// Hapus import z from 'zod' lokal
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-// Import Skema terpusat
+// Pastikan path ini benar untuk Skema Login Anda
 import { LoginSchema, TLoginSchema } from '@/schemas/auth.schema'; 
 
-// Imports UI (tidak berubah)
+// Imports UI (diasumsikan dari Shadcn/ui)
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/custom/password-input';
+import { PasswordInput } from '@/components/custom/password-input'; // Custom component
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -22,16 +21,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// Ganti nama FormValues menjadi TLoginSchema
-// type LoginFormValues = z.infer<typeof formSchema>; // Dihapus/Diganti
 
 export function LoginForm() {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<TLoginSchema>({ // Gunakan TLoginSchema
-    resolver: zodResolver(LoginSchema), // Gunakan LoginSchema
+  } = useForm<TLoginSchema>({
+    resolver: zodResolver(LoginSchema),
     defaultValues: {
       email: '',
       password: '',
@@ -39,29 +36,31 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: TLoginSchema) { // Gunakan TLoginSchema
+  function onSubmit(values: TLoginSchema) {
     console.log(values);
     // TODO: Panggil useLoginMutation() dari src/services/auth-mutations.ts
   }
 
   return (
-    // Card gelap, teks putih, shadow, dan padding
-    <Card className="w-full max-w-md bg-[#111827] text-white border-0 shadow-lg rounded-2xl p-8">
+    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
+    <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       
-      {/* Tombol Toggle Login/Register */}
+      {/* Tombol Toggle Login/Register (Menggunakan style terang yang kontras) */}
       <div className="flex w-full justify-center gap-2 mb-6">
-        {/* Tombol Login (AktIF) */}
+        {/* Tombol Login (AktIF - Highlighted) */}
         <Button
           type="button"
-          className="bg-gray-700 text-white hover:bg-gray-600 rounded-md"        
-          >
+          // Menggunakan warna biru 600 untuk tombol utama (lebih konsisten dengan branding)
+          className="bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-md"
+        >
           Login
         </Button>
-        {/* Tombol Register (INAKTIF) */}
+        {/* Tombol Register (INAKTIF - Outline) */}
         <Link href="/register" passHref>
           <Button
             type="button"
-            className="bg-white text-gray-900 hover:bg-gray-200 rounded-md"
+            variant="outline"
+            className="border-gray-300 text-gray-600 hover:bg-gray-50 rounded-lg"
           >
             Register
           </Button>
@@ -70,41 +69,38 @@ export function LoginForm() {
 
       <CardHeader className="text-center p-0">
         <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
-        <CardDescription className="text-gray-400 pt-2">
+        <CardDescription className="text-gray-600 pt-2">
           Sign in to your account to continue.
         </CardDescription>
       </CardHeader>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        {/* REVISI: Tambahkan padding atas (pt-8) agar ada jarak dari header */}
         <CardContent className="space-y-6 p-0 pt-8">
           {/* Email Field */}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-white">Email*</Label>
+            <Label htmlFor="email" className="text-gray-700">Email*</Label>
             <Input
               id="email"
               placeholder="example@example.com"
               type="email"
               {...register('email')}
-              className="bg-white text-gray-900 placeholder:text-gray-500"
             />
             {errors.email && (
-              <p className="text-sm text-red-400">{errors.email.message}</p>
+              <p className="text-sm text-red-600">{errors.email.message}</p>
             )}
           </div>
 
           {/* Password Field */}
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-white">Password*</Label>
+            <Label htmlFor="password" className="text-gray-700">Password*</Label>
             <PasswordInput
               id="password"
               placeholder="Enter your password"
               type="password"
               {...register('password')}
-              className="bg-white text-gray-900 placeholder:text-gray-500"
             />
             {errors.password && (
-              <p className="text-sm text-red-400">{errors.password.message}</p>
+              <p className="text-sm text-red-600">{errors.password.message}</p>
             )}
           </div>
 
@@ -114,17 +110,17 @@ export function LoginForm() {
               <Checkbox
                 id="rememberMe"
                 {...register('rememberMe')}
-                className="border-white data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500"
+                className="border-gray-400 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
               />
               <Label
                 htmlFor="rememberMe"
-                className="text-sm font-medium leading-none"
+                className="text-sm font-medium leading-none text-gray-700"
               >
                 Remember Me
               </Label>
             </div>
             <Link href="/forgot-password" passHref>
-              <Button variant="link" type="button" className="p-0 h-auto text-white hover:text-gray-300">
+              <Button variant="link" type="button" className="p-0 h-auto text-blue-600 hover:text-blue-700">
                 Forgot Password?
               </Button>
             </Link>
@@ -132,16 +128,16 @@ export function LoginForm() {
         </CardContent>
 
         <CardFooter className="flex flex-col gap-4 p-0 pt-8">
-          {/* Tombol Submit */}
-          <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600 text-white">
+          {/* Tombol Submit (Warna biru utama Solomon) */}
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg">
             Sign In Now
           </Button>
 
           {/* Link ke Register */}
-          <p className="text-center text-sm text-gray-400">
+          <p className="text-center text-sm text-gray-600">
             Don't have an account?{' '}
             <Link href="/register" passHref>
-              <Button variant="link" className="p-0 h-auto text-blue-500 hover:text-blue-400">
+              <Button variant="link" className="p-0 h-auto text-blue-600 hover:text-blue-700">
                 Register here
               </Button>
             </Link>
