@@ -1,11 +1,17 @@
-"use client"
+'use client';
 
-import * as React from 'react'
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
-import { Home, Users, ClipboardList, LogOut, Settings, ChevronDown, Briefcase } from 'lucide-react'
+import * as React from 'react';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Home, Users, ClipboardList, LogOut, Settings, ChevronDown, Briefcase } from 'lucide-react';
 
 export default function SidebarAdmin() {
+  const pathname = usePathname(); // Hook untuk cek URL aktif
+
+  // Logika Active State untuk Dashboard
+  // Dashboard aktif jika path-nya TEPAT '/hr'
+  const isDashboardActive = pathname === '/hr';
+
   return (
     <aside className="w-64 h-full bg-white border-r flex flex-col flex-shrink-0">
       
@@ -20,21 +26,38 @@ export default function SidebarAdmin() {
 
       {/* SCROLLABLE MENU AREA */}
       <div className="flex-1 overflow-y-auto px-4 space-y-1 custom-scrollbar">
-        <Link href="/hr" className="flex items-center gap-3 px-3 py-2 rounded hover:bg-blue-50 hover:text-blue-700 group transition-colors">
-          <Home className="h-4 w-4 text-gray-500 group-hover:text-blue-700" />
-          <span className="text-sm font-medium text-gray-700 group-hover:text-blue-700">Dashboard</span>
+        
+        {/* 1. DASHBOARD MENU (FIXED: Sekarang punya active state) */}
+        <Link 
+          href="/hr/dashboard" 
+          className={`flex items-center gap-3 px-3 py-2 rounded transition-colors group 
+            ${isDashboardActive 
+              ? 'bg-blue-50 text-blue-700 font-medium' 
+              : 'hover:bg-blue-50 hover:text-blue-700 text-gray-700'
+            }`}
+        >
+          <Home className={`h-4 w-4 ${isDashboardActive ? 'text-blue-700' : 'text-gray-500 group-hover:text-blue-700'}`} />
+          <span className="text-sm">Dashboard</span>
         </Link>
 
         <ApplicantsMenu />
         <JobPostsMenu />
         
-        <Link href="/hr/talent-pool" className={`flex items-center gap-3 px-3 py-2 rounded transition-colors ${usePathname()?.startsWith('/hr/talent-pool') ? 'bg-blue-50 text-blue-700 font-medium' : 'hover:bg-blue-50 hover:text-blue-700 group'}`}>
-          <ClipboardList className={`h-4 w-4 ${usePathname()?.startsWith('/hr/talent-pool') ? 'text-blue-700' : 'text-gray-500 group-hover:text-blue-700'}`} />
-          <span className={`text-sm ${usePathname()?.startsWith('/hr/talent-pool') ? 'text-blue-700' : 'text-gray-700 group-hover:text-blue-700'}`}>Talent Pool</span>
+        {/* 4. TALENT POOL MENU */}
+        <Link 
+          href="/hr/talent-pool" 
+          className={`flex items-center gap-3 px-3 py-2 rounded transition-colors group
+            ${pathname?.startsWith('/hr/talent-pool') 
+              ? 'bg-blue-50 text-blue-700 font-medium' 
+              : 'hover:bg-blue-50 hover:text-blue-700 text-gray-700'
+            }`}
+        >
+          <ClipboardList className={`h-4 w-4 ${pathname?.startsWith('/hr/talent-pool') ? 'text-blue-700' : 'text-gray-500 group-hover:text-blue-700'}`} />
+          <span className="text-sm">Talent Pool</span>
         </Link>
       </div>
 
-      {/* FOOTER (SETTINGS & LOGOUT) - STICKY BOTTOM */}
+      {/* FOOTER (SETTINGS & LOGOUT) */}
       <div className="p-4 border-t mt-auto bg-white">
         <Link href="#" className="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-100 text-sm text-gray-700 transition-colors">
           <Settings className="h-4 w-4" /> Account Settings
@@ -44,22 +67,22 @@ export default function SidebarAdmin() {
         </button>
       </div>
     </aside>
-  )
+  );
 }
 
 function ApplicantsMenu() {
-    const searchParams = useSearchParams()
-    const view = searchParams?.get('view') || 'new'
+    const searchParams = useSearchParams();
+    const view = searchParams?.get('view') || 'new';
     
     const pathname = usePathname();
     const isCandidatesPage = pathname?.startsWith('/hr/candidates');
 
-    const [open, setOpen] = React.useState(true)
+    const [open, setOpen] = React.useState(true);
 
     const linkClass = (v: string) => {
-      const isActive = isCandidatesPage && view === v
-      return `block rounded px-3 py-2 text-sm ml-9 transition-colors ${isActive ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`
-    }
+      const isActive = isCandidatesPage && view === v;
+      return `block rounded px-3 py-2 text-sm ml-9 transition-colors ${isActive ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`;
+    };
   
     return (
       <div className="mt-1">
@@ -79,21 +102,21 @@ function ApplicantsMenu() {
           </div>
         )}
       </div>
-    )
+    );
 }
 
 function JobPostsMenu() {
-  const searchParams = useSearchParams()
-  const tab = searchParams?.get('tab') || '' 
+  const searchParams = useSearchParams();
+  const tab = searchParams?.get('tab') || '';
   const pathname = usePathname();
   const isJobsPage = pathname?.startsWith('/hr/jobs');
 
-  const [open, setOpen] = React.useState(true)
+  const [open, setOpen] = React.useState(true);
 
   const linkClass = (t: string) => {
-    const isActive = isJobsPage && (tab === t || (t === 'all' && tab === ''))
-    return `block rounded px-3 py-2 text-sm ml-9 transition-colors ${isActive ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`
-  }
+    const isActive = isJobsPage && (tab === t || (t === 'all' && tab === ''));
+    return `block rounded px-3 py-2 text-sm ml-9 transition-colors ${isActive ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`;
+  };
 
   return (
     <div className="mt-1">
@@ -112,5 +135,5 @@ function JobPostsMenu() {
         </div>
       )}
     </div>
-  )
+  );
 }
