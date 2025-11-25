@@ -3,10 +3,20 @@
 import * as React from 'react';
 import { Search, MoreHorizontal, SkipForward, XCircle, User, Check, RefreshCw } from 'lucide-react'; 
 import { useSearchParams } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card'; 
+import { Card } from '@/components/ui/card'; 
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import SidebarAdmin from '@/components/custom/sidebar-admin'; 
+
+// IMPORT KOMPONEN TABLE SHADCN
+import {
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow,
+} from "@/components/ui/table"; 
+
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { StatusModal } from './components/status-modal'; 
@@ -98,7 +108,6 @@ export function CandidatesPage() {
         });
     }, [viewConfig, searchQuery, selectedPosition, selectedStatus, selectedDivision, selectedLocation]);
 
-    // REVISI TRIGGER: Lebar fix 145px, no ring
     const FilterTrigger = ({ label, placeholder }: { label: string, placeholder?: string }) => (
         <SelectTrigger className="w-[145px] h-10 text-sm bg-white border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors rounded-md shadow-sm px-3 shrink-0 focus:ring-0 focus:ring-offset-0">
             <div className="flex items-center gap-1.5 truncate w-full">
@@ -111,155 +120,175 @@ export function CandidatesPage() {
     );
 
     return (
-        <div className="flex h-screen overflow-hidden bg-blue-50">
-            <SidebarAdmin />
+        <div className="flex flex-col h-full p-6 md:p-8 w-full max-w-[1600px] mx-auto space-y-6">
             
-            <main className="flex-1 overflow-y-auto p-8">
-                <div className="space-y-6 max-w-7xl mx-auto">
+            {/* Modals */}
+            <StatusModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} candidateName={selectedCandidate.name} actionType={modalActionType} targetStage={targetStage} />
+            <SkipStageSelectionModal isOpen={isSkipSelectorOpen} onClose={() => setIsSkipSelectorOpen(false)} candidateName={selectedCandidate.name} onStageSelect={handleStageSelected} />
+            <CandidateDetailsModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} candidate={selectedCandidate} onApprove={(c) => { setIsProfileOpen(false); openModal(c as any, 'approve'); }} onReject={(c) => { setIsProfileOpen(false); openModal(c as any, 'reject'); }} onSkip={(c) => { setIsProfileOpen(false); startSkipFlow(c as any); }} />
             
-                {/* Modals */}
-                <StatusModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} candidateName={selectedCandidate.name} actionType={modalActionType} targetStage={targetStage} />
-                <SkipStageSelectionModal isOpen={isSkipSelectorOpen} onClose={() => setIsSkipSelectorOpen(false)} candidateName={selectedCandidate.name} onStageSelect={handleStageSelected} />
-                <CandidateDetailsModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} candidate={selectedCandidate} onApprove={(c) => { setIsProfileOpen(false); openModal(c as any, 'approve'); }} onReject={(c) => { setIsProfileOpen(false); openModal(c as any, 'reject'); }} onSkip={(c) => { setIsProfileOpen(false); startSkipFlow(c as any); }} />
+            {/* Header */}
+            <div className="mb-2">
+                <h1 className="text-3xl font-bold text-gray-900">{viewConfig.title}</h1>
+                <p className="text-gray-600 mt-1">{viewConfig.description}</p>
+            </div>
+
+            {/* --- FILTER TOOLBAR --- */}
+            <div className="flex flex-row flex-nowrap items-center gap-3 w-full overflow-x-auto pb-2 no-scrollbar">
+                <div className="relative flex-1 min-w-[200px]">
+                    <Input 
+                        placeholder="Search candidates..." 
+                        className="pl-9 h-10 w-full bg-white border-gray-200 transition-all rounded-md shadow-sm focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-blue-500" 
+                        value={searchQuery} 
+                        onChange={(e) => setSearchQuery(e.target.value)} 
+                    />
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                </div>
                 
-                {/* Header */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">{viewConfig.title}</h1>
-                    <p className="text-gray-600 mt-1">{viewConfig.description}</p>
-                </div>
+                <Select value={selectedPosition} onValueChange={setSelectedPosition}>
+                    <FilterTrigger label="Position" />
+                    <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        <DropdownMenuSeparator />
+                        {POSITIONS.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                    </SelectContent>
+                </Select>
 
-                {/* --- FILTER TOOLBAR --- */}
-                <div className="flex flex-row flex-nowrap items-center gap-3 w-full mb-6 overflow-x-auto pb-2 no-scrollbar">
+                <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                    <FilterTrigger label="Status" />
+                    <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        <DropdownMenuSeparator />
+                        <SelectItem value="CV Review">CV Review</SelectItem>
+                        <SelectItem value="Technical Test">Technical Test</SelectItem>
+                        <SelectItem value="HR Interview">HR Interview</SelectItem>
+                        <SelectItem value="Offering">Offering</SelectItem>
+                        <SelectItem value="Hired">Hired</SelectItem>
+                        <SelectItem value="Rejected">Rejected</SelectItem>
+                    </SelectContent>
+                </Select>
+
+                <Select value={selectedDivision} onValueChange={setSelectedDivision}>
+                    <FilterTrigger label="Division" />
+                    <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        <DropdownMenuSeparator />
+                        {DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+
+                <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                    <FilterTrigger label="Location" />
+                    <SelectContent>
+                        <SelectItem value="all">All</SelectItem>
+                        <DropdownMenuSeparator />
+                        {LOCATIONS.map(l => <SelectItem key={l} value={l.toLowerCase()}>{l}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
+
+            {/* --- TABLE CONTAINER (SHADCN) --- */}
+            <div className="flex-1 min-h-0 w-full">
+                <Card className="shadow-sm border border-gray-200 bg-white h-full flex flex-col rounded-lg overflow-hidden p-0">
                     
-                    {/* SEARCH INPUT: 
-                        - flex-1: Mengisi sisa ruang agar barisan filter SAMA PANJANG dengan tabel.
-                        - min-w-[200px]: Mencegah search bar menjadi terlalu kecil di layar sempit.
-                    */}
-                    <div className="relative flex-1 min-w-[200px]">
-                        <Input 
-                            placeholder="Search candidates..." 
-                            className="pl-9 h-10 w-full bg-white border-gray-200 transition-all rounded-md shadow-sm focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-blue-500" 
-                            value={searchQuery} 
-                            onChange={(e) => setSearchQuery(e.target.value)} 
-                        />
-                        <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    </div>
-                    
-                    {/* Dropdowns (Fixed Width) */}
-                    <Select value={selectedPosition} onValueChange={setSelectedPosition}>
-                        <FilterTrigger label="Position" />
-                        <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <DropdownMenuSeparator />
-                            {POSITIONS.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-
-                    <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                        <FilterTrigger label="Status" />
-                        <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <DropdownMenuSeparator />
-                            <SelectItem value="CV Review">CV Review</SelectItem>
-                            <SelectItem value="Technical Test">Technical Test</SelectItem>
-                            <SelectItem value="HR Interview">HR Interview</SelectItem>
-                            <SelectItem value="Offering">Offering</SelectItem>
-                            <SelectItem value="Hired">Hired</SelectItem>
-                            <SelectItem value="Rejected">Rejected</SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    <Select value={selectedDivision} onValueChange={setSelectedDivision}>
-                        <FilterTrigger label="Division" />
-                        <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <DropdownMenuSeparator />
-                            {DIVISIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-
-                    <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                        <FilterTrigger label="Location" />
-                        <SelectContent>
-                            <SelectItem value="all">All</SelectItem>
-                            <DropdownMenuSeparator />
-                            {LOCATIONS.map(l => <SelectItem key={l} value={l.toLowerCase()}>{l}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-
-                {/* Candidate List Card */}
-                <Card className="shadow-lg border border-gray-100 bg-white overflow-hidden rounded-xl">
-                    
-                    <CardContent className="p-0">
-                        {/* HEADER TABEL: 
-                            - py-2: Padding vertikal kecil agar rapat ke atas (judul tidak terlalu turun).
-                            - h-auto: Menghilangkan tinggi fix agar fleksibel.
-                        */}
-                        <div className="grid grid-cols-[2fr_1.5fr_1fr_1fr_0.5fr] gap-4 border-b border-gray-100 px-6 py-2 text-sm font-semibold text-gray-900 items-center bg-white"> 
-                            <div>Candidate Name</div>
-                            <div>Position Applied</div>
-                            <div>Applied Date</div>
-                            <div>Status</div>
-                            <div className="text-center">Action</div>
-                        </div>
-
-                        {filteredCandidates.length > 0 ? (
-                            filteredCandidates.map((candidate) => (
-                                // ISI TABEL: h-10 agar konsisten
-                                <div key={candidate.id} className="grid grid-cols-[2fr_1.5fr_1fr_1fr_0.5fr] gap-4 px-6 h-10 text-sm text-gray-800 hover:bg-gray-50 transition-colors items-center border-b border-gray-50 last:border-0">
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden relative scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent"> 
+                        
+                        {/* STRUKTUR TABEL */}
+                        <Table className="w-full table-fixed">
+                            
+                            {/* TABLE HEADER (Proporsi Lebar Diperbaiki) */}
+                            <TableHeader className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur shadow-sm">
+                                <TableRow className="hover:bg-transparent border-b border-gray-200">
+                                    {/* Nama lebih lebar agar badge re-applicant muat */}
+                                    <TableHead className="w-[25%] font-semibold text-gray-700 h-12 first:pl-6">Candidate Name</TableHead>
                                     
-                                    <div className="flex items-center gap-3">
-                                        <span className="font-bold text-gray-900">{candidate.name}</span>
-                                        
-                                        {/* Badge Re-applicant */}
-                                        {candidate.isReapplicant && (
-                                            <span className="inline-flex items-center gap-1 px-2 h-5 rounded text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-200 leading-none">
-                                                <RefreshCw className="h-3 w-3" /> Re-applicant
-                                            </span>
-                                        )}
-                                    </div>
+                                    {/* Posisi dan Date seimbang */}
+                                    <TableHead className="w-[20%] font-semibold text-gray-700 h-12">Position Applied</TableHead>
+                                    <TableHead className="w-[15%] font-semibold text-gray-700 h-12">Applied Date</TableHead>
+                                    
+                                    {/* Status dirapatkan sedikit */}
+                                    <TableHead className="w-[15%] font-semibold text-gray-700 h-12">Status</TableHead>
+                                    
+                                    {/* Action dikecilkan agar tidak boros tempat */}
+                                    <TableHead className="w-[10%] text-right font-semibold text-gray-700 h-12 last:pr-6">Action</TableHead>
+                                </TableRow>
+                            </TableHeader>
 
-                                    <div className="font-medium text-gray-600">{candidate.position}</div>
-                                    <div className="text-gray-500">{candidate.appliedDate}</div>
-                                    <div>
-                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(candidate.status)}`}>
-                                            {candidate.status}
-                                        </span>
-                                    </div>
+                            {/* TABLE BODY */}
+                            <TableBody>
+                                {filteredCandidates.length > 0 ? (
+                                    filteredCandidates.map((candidate) => (
+                                        <TableRow 
+                                            key={candidate.id} 
+                                            className="group relative transition-all duration-200 border-b border-gray-100 last:border-0 hover:bg-blue-50/50 hover:shadow-md hover:z-10"
+                                        >
+                                            {/* Candidate Name */}
+                                            <TableCell className="font-medium text-gray-900 first:pl-6 truncate">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="font-bold truncate">{candidate.name}</span>
+                                                    {candidate.isReapplicant && (
+                                                        <span className="inline-flex items-center gap-1 px-2 h-5 rounded text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-200 leading-none shrink-0">
+                                                            <RefreshCw className="h-3 w-3" /> Re-applicant
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </TableCell>
 
-                                    <div className="flex justify-center items-center">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" className="h-8 w-8 p-0 text-gray-400 hover:text-gray-700">
-                                                    <MoreHorizontal className="h-4 w-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="w-48">
-                                                <DropdownMenuItem onClick={() => openProfile(candidate)}><User className="mr-2 h-4 w-4" /> View Profile</DropdownMenuItem>
-                                                <DropdownMenuSeparator />
-                                                <DropdownMenuItem onClick={() => openModal(candidate, 'approve')}><Check className="mr-2 h-4 w-4 text-green-600" /> Approve Stage</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => startSkipFlow(candidate)}><SkipForward className="mr-2 h-4 w-4 text-blue-600" /> Skip Stage</DropdownMenuItem>
-                                                <DropdownMenuSeparator />
-                                                <DropdownMenuItem onClick={() => openModal(candidate, 'reject')} className="text-red-600 focus:text-red-600 focus:bg-red-50"><XCircle className="mr-2 h-4 w-4" /> Reject</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="p-12 text-center">
-                                <div className="mx-auto h-12 w-12 text-gray-300 mb-3">
-                                    <Search className="h-full w-full" />
-                                </div>
-                                <h3 className="text-lg font-medium text-gray-900">No candidates found</h3>
-                                <p className="text-gray-500 mt-1">Try adjusting your filters or search terms.</p>
-                            </div>
-                        )}
-                    </CardContent>
+                                            {/* Position */}
+                                            <TableCell className="text-gray-600 font-medium truncate">
+                                                {candidate.position}
+                                            </TableCell>
+
+                                            {/* Date */}
+                                            <TableCell className="text-gray-500 truncate">
+                                                {candidate.appliedDate}
+                                            </TableCell>
+
+                                            {/* Status Badge */}
+                                            <TableCell>
+                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${getStatusColor(candidate.status)}`}>
+                                                    {candidate.status}
+                                                </span>
+                                            </TableCell>
+
+                                            {/* Actions */}
+                                            <TableCell className="text-right last:pr-6">
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-gray-100 rounded-md text-gray-400 hover:text-gray-700">
+                                                            <MoreHorizontal className="h-4 w-4" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end" className="w-48">
+                                                        <DropdownMenuItem onClick={() => openProfile(candidate)}><User className="mr-2 h-4 w-4" /> View Profile</DropdownMenuItem>
+                                                        <DropdownMenuSeparator />
+                                                        <DropdownMenuItem onClick={() => openModal(candidate, 'approve')}><Check className="mr-2 h-4 w-4 text-green-600" /> Approve Stage</DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => startSkipFlow(candidate)}><SkipForward className="mr-2 h-4 w-4 text-blue-600" /> Skip Stage</DropdownMenuItem>
+                                                        <DropdownMenuSeparator />
+                                                        <DropdownMenuItem onClick={() => openModal(candidate, 'reject')} className="text-red-600 focus:text-red-600 focus:bg-red-50"><XCircle className="mr-2 h-4 w-4" /> Reject</DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                ) : (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="h-32 text-center">
+                                            <div className="flex flex-col items-center justify-center text-gray-500">
+                                                <div className="mx-auto h-12 w-12 text-gray-300 mb-3">
+                                                    <Search className="h-full w-full" />
+                                                </div>
+                                                <h3 className="text-lg font-medium text-gray-900">No candidates found</h3>
+                                                <p className="text-sm mt-1">Try adjusting your filters or search terms.</p>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
                 </Card>
-                </div>
-            </main>
+            </div>
         </div>
     );
 }

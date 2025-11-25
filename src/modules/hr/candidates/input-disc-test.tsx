@@ -2,7 +2,9 @@
 
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
-import SidebarAdmin from '@/components/custom/sidebar-admin' // Import Sidebar
+// HAPUS SIDEBAR
+// import SidebarAdmin from '@/components/custom/sidebar-admin' 
+
 import {
   Dialog,
   DialogContent,
@@ -307,67 +309,65 @@ export default function InputDiscTest(props?: Props) {
     )
   }
 
-  // --- PAGE MODE RENDER (WITH SIDEBAR) --- 
+  // --- PAGE MODE RENDER (CLEAN) --- 
+  // Wrapper Sidebar dihapus karena sudah ada di layout.tsx
   return (
-    <div className="flex h-screen overflow-hidden bg-blue-50">
-      <SidebarAdmin />
-      <main className="flex-1 overflow-y-auto p-8">
-        <div className="max-w-5xl mx-auto bg-white rounded shadow p-6">
-          <h1 className="text-2xl font-semibold mb-2">Input DISC Test Result</h1>
-          <div className="text-sm text-gray-600 mb-6">Complete every item by selecting the statement that best describes the candidate.</div>
+    <div className="p-6 md:p-8 w-full max-w-[1600px] mx-auto">
+      <div className="max-w-5xl mx-auto bg-white rounded shadow p-6 border border-gray-100">
+        <h1 className="text-2xl font-semibold mb-2">Input DISC Test Result</h1>
+        <div className="text-sm text-gray-600 mb-6">Complete every item by selecting the statement that best describes the candidate.</div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="bg-blue-600 text-white">
-                  <th className="p-3 text-left">No.</th>
-                  <th className="p-3 text-left">Statements</th>
-                  <th className="p-3 text-center">P (Most)</th>
-                  <th className="p-3 text-center">K (Least)</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white">
-                {items.map((group, i) => (
-                  group.map((line, idx) => (
-                    <tr key={`${i}-${idx}`} className={`border-b align-top ${idx === group.length - 1 ? '' : ''}`}>
-                      {idx === 0 ? (<td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>) : null}
-                      <td className="p-3 align-top">{line}</td>
-                      <td className="p-3 text-center align-top">
-                        <label className="inline-flex items-center">
-                          <input type="checkbox" value={idx} checked={pSelectionsPage[i].includes(idx)} onChange={() => handlePSelectPage(i, idx)} className="hidden" />
-                          <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${pSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
-                            {pSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
-                          </span>
-                        </label>
-                      </td>
-                      <td className="p-3 text-center align-top">
-                        <label className="inline-flex items-center">
-                          <input type="checkbox" value={idx} checked={kSelectionsPage[i].includes(idx)} onChange={() => handleKSelectPage(i, idx)} className="hidden" />
-                          <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${kSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
-                            {kSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
-                          </span>
-                        </label>
-                      </td>
-                    </tr>
-                  ))
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-6">
-            <label className="block text-sm font-medium text-gray-700">HR Evaluation Notes</label>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1 w-full p-2 border rounded h-28" placeholder="Add observations..." />
-          </div>
-
-          {error && <div className={`mt-4 text-sm ${error === 'Saved successfully' ? 'text-green-700' : 'text-red-600'}`}>{error}</div>}
-
-          <div className="flex justify-end gap-3 mt-6">
-            <button onClick={handleCancel} className="px-4 py-2 border rounded hover:bg-gray-50">Cancel</button>
-            <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save DISC Result</button>
-          </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="bg-blue-600 text-white">
+                <th className="p-3 text-left">No.</th>
+                <th className="p-3 text-left">Statements</th>
+                <th className="p-3 text-center">P (Most)</th>
+                <th className="p-3 text-center">K (Least)</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white">
+              {items.map((group, i) => (
+                group.map((line, idx) => (
+                  <tr key={`${i}-${idx}`} className={`border-b align-top ${idx === group.length - 1 ? '' : ''}`}>
+                    {idx === 0 ? (<td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>) : null}
+                    <td className="p-3 align-top">{line}</td>
+                    <td className="p-3 text-center align-top">
+                      <label className="inline-flex items-center">
+                        <input type="checkbox" value={idx} checked={pSelectionsPage[i].includes(idx)} onChange={() => handlePSelectPage(i, idx)} className="hidden" />
+                        <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${pSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
+                          {pSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
+                        </span>
+                      </label>
+                    </td>
+                    <td className="p-3 text-center align-top">
+                      <label className="inline-flex items-center">
+                        <input type="checkbox" value={idx} checked={kSelectionsPage[i].includes(idx)} onChange={() => handleKSelectPage(i, idx)} className="hidden" />
+                        <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${kSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
+                          {kSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
+                        </span>
+                      </label>
+                    </td>
+                  </tr>
+                ))
+              ))}
+            </tbody>
+          </table>
         </div>
-      </main>
+
+        <div className="mt-6">
+          <label className="block text-sm font-medium text-gray-700">HR Evaluation Notes</label>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1 w-full p-2 border rounded h-28" placeholder="Add observations..." />
+        </div>
+
+        {error && <div className={`mt-4 text-sm ${error === 'Saved successfully' ? 'text-green-700' : 'text-red-600'}`}>{error}</div>}
+
+        <div className="flex justify-end gap-3 mt-6">
+          <button onClick={handleCancel} className="px-4 py-2 border rounded hover:bg-gray-50">Cancel</button>
+          <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save DISC Result</button>
+        </div>
+      </div>
     </div>
   )
 }
