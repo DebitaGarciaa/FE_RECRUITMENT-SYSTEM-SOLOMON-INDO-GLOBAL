@@ -3,11 +3,14 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 
+// HAPUS IMPORT SIDEBAR
+// import SidebarAdmin from '@/components/custom/sidebar-admin' 
+
 type Props = {
   candidateName?: string | null
 }
 
-export default function InpitIstTest({ candidateName }: Props) {
+export default function InputIstTest({ candidateName }: Props) {
   const router = useRouter()
   const [file, setFile] = React.useState<File | null>(null)
   const [notes, setNotes] = React.useState('')
@@ -27,7 +30,6 @@ export default function InpitIstTest({ candidateName }: Props) {
       const key = `ist_test_${(candidateName || 'unknown').replace(/\s+/g, '_')}`
       const payload = { fileName: file?.name || null, notes, savedAt: Date.now() }
       localStorage.setItem(key, JSON.stringify(payload))
-      // lightweight visual confirmation
       alert('Saved IST result (local only)')
     } catch (e) {
       console.error(e)
@@ -35,50 +37,72 @@ export default function InpitIstTest({ candidateName }: Props) {
     }
   }
 
+  // --- RENDERING ---
+  // Wrapper Layout dihapus, langsung konten utama
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-blue-400 shadow-sm py-3">
-        <div className="max-w-6xl mx-auto px-3 flex items-center gap-4">
-          <button aria-label="Back" onClick={handleCancel} className="flex items-center justify-center cursor-pointer p-1">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-black">
-              <path d="M15 18l-6-6 6-6" stroke="#0B172A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-          <div>
-            <h1 className="text-3xl font-semibold text-black leading-tight">IST Test Result</h1>
-            <div className="text-sm text-black/70">Enter intelligence structure test scores for the candidate</div>
-          </div>
-        </div>
-      </header>
+    <div className="p-6 md:p-8 w-full max-w-5xl mx-auto">
+      
+      {/* Header Section */}
+      <div className="mb-8">
+         <h1 className="text-3xl font-bold text-gray-900">IST Test Result</h1>
+         <p className="text-gray-600 mt-1">Enter intelligence structure test scores for the candidate</p>
+      </div>
 
-      <main className="flex-1 w-full">
-        <div className="w-full px-10 py-10">
-          <section className="bg-blue-50 shdch rounded-lg p-6 border border-blue-100 w-full">
-          <label className="block text-sm font-medium text-gray-700 mb-3">Upload Candidate IST Result</label>
-          <label className="block w-full">
-            <div className="flex items-center gap-3 w-full">
-              <input ref={inputRef} type="file" onChange={onFileChange} className="hidden" />
-              <button type="button" onClick={() => inputRef.current?.click()} className="px-3 py-2 bg-white border rounded cursor-pointer hover:bg-gray-50">Choose File</button>
-              <div className="text-sm text-gray-600 truncate">{file ? file.name : 'No file chosen'}</div>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+        
+        {/* Upload Area */}
+        <div className="bg-blue-50 rounded-lg p-6 border border-blue-100 mb-8">
+            <div className="flex items-center gap-4">
+                <div className="p-3 bg-blue-100 rounded-full">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-blue-600">
+                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 className="text-lg font-semibold text-gray-900">Upload Test Document</h2>
+                    <p className="text-sm text-gray-500">Upload the result file (PDF/Excel) from the IST assessment.</p>
+                </div>
             </div>
-            <div className="text-xs text-gray-500 mt-2">Optional. Format .xls, max 10MB.</div>
-          </label>
-        </section>
+            
+            <div className="mt-6">
+                <label className="block w-full cursor-pointer group">
+                    <div className="flex items-center gap-3 w-full">
+                        <input ref={inputRef} type="file" onChange={onFileChange} className="hidden" />
+                        <button type="button" onClick={() => inputRef.current?.click()} className="px-4 py-2 bg-white border border-gray-200 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                            Choose File
+                        </button>
+                        <span className="text-sm text-gray-500 group-hover:text-gray-700 transition-colors">
+                            {file ? file.name : 'No file chosen'}
+                        </span>
+                    </div>
+                    <div className="text-xs text-gray-400 mt-2">Supported formats: .xls, .xlsx, .pdf (Max 10MB)</div>
+                </label>
+            </div>
+        </div>
 
-          <section className="mt-10 flex items-start gap-6 w-full">
-            <div className="text-3xl">📄</div>
+        {/* Notes Area */}
+        <div className="flex items-start gap-6 w-full">
             <div className="flex-1">
-              <h2 className="text-lg font-semibold mb-3">HR Evaluation Notes</h2>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Add your observations about this candidate’s personality traits, behavioral patterns, or any additional insights from the IST assessment..." className="w-full h-[380px] p-4 rounded-lg bg-blue-50 border border-blue-100 text-gray-700 resize-y" />
+                <label className="block text-sm font-medium text-gray-700 mb-2">HR Evaluation Notes</label>
+                <textarea 
+                    value={notes} 
+                    onChange={(e) => setNotes(e.target.value)} 
+                    placeholder="Add your observations about this candidate’s personality traits, behavioral patterns, or any additional insights from the IST assessment..." 
+                    className="w-full h-[250px] p-4 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 focus:ring-2 focus:ring-blue-100 focus:border-blue-300 transition-all resize-y outline-none" 
+                />
             </div>
-          </section>
-
-          <div className="flex justify-center gap-6 mt-8">
-            <button onClick={handleCancel} className="px-4 py-2 border rounded bg-white cursor-pointer">Cancel</button>
-            <button onClick={handleSave} className="px-4 py-2 rounded bg-emerald-100 text-emerald-800 cursor-pointer">Save IST result</button>
-          </div>
         </div>
-      </main>
+
+        {/* Footer Actions */}
+        <div className="flex justify-end gap-4 mt-8 border-t pt-6">
+            <button onClick={handleCancel} className="px-6 py-2.5 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium">
+                Cancel
+            </button>
+            <button onClick={handleSave} className="px-6 py-2.5 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors text-sm font-medium shadow-sm">
+                Save IST Result
+            </button>
+        </div>
+      </div>
     </div>
   )
 }

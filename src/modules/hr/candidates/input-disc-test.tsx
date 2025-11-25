@@ -2,6 +2,9 @@
 
 import * as React from 'react'
 import { Button } from '@/components/ui/button'
+// HAPUS SIDEBAR
+// import SidebarAdmin from '@/components/custom/sidebar-admin' 
+
 import {
   Dialog,
   DialogContent,
@@ -51,7 +54,6 @@ export default function InputDiscTest(props?: Props) {
 
   const [notes, setNotes] = React.useState('')
   const [error, setError] = React.useState('')
-  // Page-mode P/K checklist: allow multiple selections per group
   const [pSelectionsPage, setPSelectionsPage] = React.useState<number[][]>(() => items.map(() => []))
   const [kSelectionsPage, setKSelectionsPage] = React.useState<number[][]>(() => items.map(() => []))
 
@@ -61,13 +63,10 @@ export default function InputDiscTest(props?: Props) {
       const raw = localStorage.getItem(key)
       if (raw) {
           const parsed = JSON.parse(raw)
-          // legacy: `selections` single-index per group -> convert to arrays
           if (Array.isArray(parsed.selections)) setPSelectionsPage(parsed.selections.map((n: number) => (typeof n === 'number' ? [n] : [])))
-          // pSelections stored as arrays-of-arrays
           if (Array.isArray(parsed.pSelections) && Array.isArray(parsed.pSelections[0])) {
             setPSelectionsPage(parsed.pSelections.map((arr: any) => Array.isArray(arr) ? arr.map((x: any) => Number(x)) : []))
           }
-          // kSelections stored as arrays-of-arrays
           if (Array.isArray(parsed.kSelections) && Array.isArray(parsed.kSelections[0])) {
             setKSelectionsPage(parsed.kSelections.map((arr: any) => Array.isArray(arr) ? arr.map((x: any) => Number(x)) : []))
           }
@@ -87,7 +86,6 @@ export default function InputDiscTest(props?: Props) {
       copy[row] = Array.from(setForGroup).sort((a, b) => a - b)
       return copy
     })
-    // ensure same index not present in K for that group
     setKSelectionsPage(prev => {
       const copy = prev.map(arr => [...arr])
       copy[row] = copy[row].filter(x => x !== idx)
@@ -105,7 +103,6 @@ export default function InputDiscTest(props?: Props) {
       copy[row] = Array.from(setForGroup).sort((a, b) => a - b)
       return copy
     })
-    // ensure same index not present in P for that group
     setPSelectionsPage(prev => {
       const copy = prev.map(arr => [...arr])
       copy[row] = copy[row].filter(x => x !== idx)
@@ -115,13 +112,11 @@ export default function InputDiscTest(props?: Props) {
   }
 
   const handleSave = () => {
-    // validate each group has at least one P and one K and no overlaps
     for (let i = 0; i < items.length; i++) {
       if (!Array.isArray(pSelectionsPage[i]) || pSelectionsPage[i].length === 0 || !Array.isArray(kSelectionsPage[i]) || kSelectionsPage[i].length === 0) {
         setError('Please choose at least one P (Most) and one K (Least) statement for every group.')
         return
       }
-      // ensure no intersection
       const setP = new Set(pSelectionsPage[i])
       for (const k of kSelectionsPage[i]) {
         if (setP.has(k)) {
@@ -149,14 +144,11 @@ export default function InputDiscTest(props?: Props) {
     if (typeof window !== 'undefined') window.history.back()
   }
 
-  // Dialog mode: render inside Dialog component (used by CandidateDetailsModal)
+  // --- DIALOG MODE RENDER ---
   if (isDialogMode) {
     const isOpen = Boolean(props?.isOpen)
     const onClose = props?.onClose || (() => {})
-
     const discItems: string[][] = items;
-
-    // State sudah diubah menjadi number[] (single selection per group per column)
     const [pSelections, setPSelections] = React.useState<number[]>(() => discItems.map(() => -1))
     const [kSelections, setKSelections] = React.useState<number[]>(() => discItems.map(() => -1))
     const [saveError, setSaveError] = React.useState<string>('')
@@ -204,7 +196,6 @@ export default function InputDiscTest(props?: Props) {
             return
         }
       }
-
       const key = `disc_result_${(props?.candidateName || 'unknown').replace(/\s+/g, '_')}`
       const payload = { pSelections, kSelections, notes, savedAt: Date.now() }
       try {
@@ -218,13 +209,11 @@ export default function InputDiscTest(props?: Props) {
     React.useEffect(() => {
       if (!isOpen) return
       setSaveError('') 
-
       const key = `disc_result_${(props?.candidateName || 'unknown').replace(/\s+/g, '_')}`
       try {
         const raw = localStorage.getItem(key)
         if (raw) {
           const parsed = JSON.parse(raw)
-          
           if (Array.isArray(parsed.pSelections)) {
             const p = parsed.pSelections.map((selection: number[] | number) => 
               Array.isArray(selection) ? (selection[0] ?? -1) : (selection ?? -1)
@@ -233,7 +222,6 @@ export default function InputDiscTest(props?: Props) {
           } else {
             setPSelections(discItems.map(() => -1))
           }
-
           if (Array.isArray(parsed.kSelections)) {
             const k = parsed.kSelections.map((selection: number[] | number) => 
               Array.isArray(selection) ? (selection[0] ?? -1) : (selection ?? -1)
@@ -242,7 +230,6 @@ export default function InputDiscTest(props?: Props) {
           } else {
             setKSelections(discItems.map(() => -1))
           }
-          
           if (typeof parsed.notes === 'string') setNotes(parsed.notes)
         } else {
           setPSelections(discItems.map(() => -1))
@@ -258,17 +245,15 @@ export default function InputDiscTest(props?: Props) {
 
     return (
       <Dialog open={isOpen} onOpenChange={(val) => { if (!val) onClose() }}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Input DISC Test Result</DialogTitle>
           </DialogHeader>
-
           <div className="space-y-4">
             <div className="text-sm text-gray-600">
               <div className="font-medium text-sm">{props?.candidateName}</div>
               <div className="text-xs">Enter DISC assessment observations below. **Choose one P (Most) and one K (Least) per item.**</div>
             </div>
-
             <div className="bg-gray-50 p-4 rounded border">
               <table className="w-full text-sm">
                 <thead>
@@ -283,37 +268,19 @@ export default function InputDiscTest(props?: Props) {
                   {discItems.map((group, i) => (
                     group.map((line, idx) => (
                       <tr key={`${i}-${idx}`} className={`border-b align-top ${idx === group.length - 1 ? (i === discItems.length - 1 ? '' : 'border-b-2 border-gray-300') : ''}`}>
-                        {idx === 0 ? (
-                          <td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>
-                        ) : null}
+                        {idx === 0 ? (<td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>) : null}
                         <td className="p-3 align-top">{line}</td>
-                        
-                        {/* Kolom P (Most) - Radio-like Checkbox (Tampilan Kustom) */}
                         <td className="p-3 text-center align-top">
                           <label className="inline-flex items-center">
-                            <input
-                              type="checkbox"
-                              value={idx}
-                              checked={pSelections[i] === idx} 
-                              onChange={() => handlePSelect(i, idx)}
-                              className="hidden"
-                            />
+                            <input type="checkbox" value={idx} checked={pSelections[i] === idx} onChange={() => handlePSelect(i, idx)} className="hidden" />
                             <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${pSelections[i] === idx ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
                               {pSelections[i] === idx ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
                             </span>
                           </label>
                         </td>
-
-                        {/* Kolom K (Least) - Radio-like Checkbox (Tampilan Kustom) */}
                         <td className="p-3 text-center align-top">
                           <label className="inline-flex items-center">
-                            <input
-                              type="checkbox"
-                              value={idx}
-                              checked={kSelections[i] === idx} 
-                              onChange={() => handleKSelect(i, idx)}
-                              className="hidden"
-                            />
+                            <input type="checkbox" value={idx} checked={kSelections[i] === idx} onChange={() => handleKSelect(i, idx)} className="hidden" />
                             <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${kSelections[i] === idx ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
                               {kSelections[i] === idx ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
                             </span>
@@ -326,13 +293,11 @@ export default function InputDiscTest(props?: Props) {
               </table>
               {saveError ? (<div className="text-sm text-red-600 mt-3">{saveError}</div>) : null}
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700">HR Evaluation Notes</label>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1 w-full p-2 border rounded h-28" placeholder="Add your observations about this candidate's personality traits, strengths, and areas for development..." />
+              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1 w-full p-2 border rounded h-28" placeholder="Add your observations..." />
             </div>
           </div>
-
           <DialogFooter>
             <div className="flex justify-end gap-2 w-full">
               <Button variant="outline" onClick={onClose}>Cancel</Button>
@@ -344,11 +309,11 @@ export default function InputDiscTest(props?: Props) {
     )
   }
 
-  // --- Page Mode Separator --- // 
-  // Page mode: full page view (No change needed here - already using custom radio-like button)
+  // --- PAGE MODE RENDER (CLEAN) --- 
+  // Wrapper Sidebar dihapus karena sudah ada di layout.tsx
   return (
-    <div className="p-6">
-      <div className="max-w-5xl mx-auto bg-white rounded shadow p-6">
+    <div className="p-6 md:p-8 w-full max-w-[1600px] mx-auto">
+      <div className="max-w-5xl mx-auto bg-white rounded shadow p-6 border border-gray-100">
         <h1 className="text-2xl font-semibold mb-2">Input DISC Test Result</h1>
         <div className="text-sm text-gray-600 mb-6">Complete every item by selecting the statement that best describes the candidate.</div>
 
@@ -366,19 +331,11 @@ export default function InputDiscTest(props?: Props) {
               {items.map((group, i) => (
                 group.map((line, idx) => (
                   <tr key={`${i}-${idx}`} className={`border-b align-top ${idx === group.length - 1 ? '' : ''}`}>
-                    {idx === 0 ? (
-                      <td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>
-                    ) : null}
+                    {idx === 0 ? (<td className="p-3 align-top" rowSpan={group.length}>{i + 1}</td>) : null}
                     <td className="p-3 align-top">{line}</td>
                     <td className="p-3 text-center align-top">
                       <label className="inline-flex items-center">
-                        <input
-                          type="checkbox"
-                          value={idx}
-                          checked={pSelectionsPage[i].includes(idx)}
-                          onChange={() => handlePSelectPage(i, idx)}
-                          className="hidden"
-                        />
+                        <input type="checkbox" value={idx} checked={pSelectionsPage[i].includes(idx)} onChange={() => handlePSelectPage(i, idx)} className="hidden" />
                         <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${pSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
                           {pSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
                         </span>
@@ -386,13 +343,7 @@ export default function InputDiscTest(props?: Props) {
                     </td>
                     <td className="p-3 text-center align-top">
                       <label className="inline-flex items-center">
-                        <input
-                          type="checkbox"
-                          value={idx}
-                          checked={kSelectionsPage[i].includes(idx)}
-                          onChange={() => handleKSelectPage(i, idx)}
-                          className="hidden"
-                        />
+                        <input type="checkbox" value={idx} checked={kSelectionsPage[i].includes(idx)} onChange={() => handleKSelectPage(i, idx)} className="hidden" />
                         <span className={`inline-flex items-center justify-center h-6 w-6 rounded-full border ${kSelectionsPage[i].includes(idx) ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-400'}`}>
                           {kSelectionsPage[i].includes(idx) ? (<span className="w-2 h-2 bg-white rounded-full" />) : null}
                         </span>
@@ -413,8 +364,8 @@ export default function InputDiscTest(props?: Props) {
         {error && <div className={`mt-4 text-sm ${error === 'Saved successfully' ? 'text-green-700' : 'text-red-600'}`}>{error}</div>}
 
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={handleCancel} className="px-4 py-2 border rounded">Cancel</button>
-          <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded">Save DISC Result</button>
+          <button onClick={handleCancel} className="px-4 py-2 border rounded hover:bg-gray-50">Cancel</button>
+          <button onClick={handleSave} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save DISC Result</button>
         </div>
       </div>
     </div>

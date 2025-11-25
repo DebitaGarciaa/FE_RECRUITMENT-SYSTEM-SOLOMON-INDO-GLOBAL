@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-// import { PasswordInput } from '@/components/custom/password-input'; // Tidak digunakan, dihapus
 import {
     Dialog,
     DialogContent,
@@ -69,26 +68,22 @@ export function StatusModal({
 
     const actionText = actionType.charAt(0).toUpperCase() + actionType.slice(1);
     
-    // Kita akan hapus buttonClass dari sini dan letakkan class styling langsung di Button
     const buttonClass = actionType === 'approve' || actionType === 'hired' ? 
                          'bg-green-500 hover:bg-green-600 text-white' : 'bg-red-500 hover:bg-red-600 text-white';
     
     
     function onSubmit(values: AuditFormValues) {
-        // TODO: Implementasi API Call Status Update di sini
         console.log(`Submitting ${actionType} for ${candidateName}.`);
         console.log('Audit Data:', values);
         
         alert(`${actionText} successful for ${candidateName}. Redirecting to Applicant Dashboard.`);
         
-        // Asumsi sukses, tutup modal dan refresh/redirect
         onClose(); 
         router.refresh(); 
     }
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            {/* Form diletakkan di luar DialogFooter untuk styling yang lebih bersih */}
             <form onSubmit={form.handleSubmit(onSubmit)}> 
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
@@ -103,11 +98,14 @@ export function StatusModal({
                     </DialogHeader>
 
                     
-                    <div className="space-y-4 pt-2"> {/* Wrapper untuk konten utama */}
+                    <div className="space-y-4 pt-2"> 
                         
-                        {/* Notes (Opsional) */}
+                        {/* REASON / NOTES */}
                         <div>
-                            <Label htmlFor="reasonNotes">Reason/Notes (Optional)</Label>
+                            {/* TAMBAHAN: className="mb-2" untuk memberi jarak ke bawah */}
+                            <Label htmlFor="reasonNotes" className="mb-2 block text-sm font-medium">
+                                Reason/Notes (Optional)
+                            </Label>
                             <Textarea 
                                 id="reasonNotes"
                                 placeholder="Internal notes for HR audit..."
@@ -116,18 +114,21 @@ export function StatusModal({
                             />
                         </div>
 
-                        {/* Upload File (Hanya muncul jika diperlukan) */}
+                        {/* Upload File */}
                         {showFileUpload && (
                             <div>
-                                <Label>Upload Candidate Notes</Label>
+                                <Label className="mb-2 block text-sm font-medium">Upload Candidate Notes</Label>
                                 <Input type="file" />
                                 <p className="text-xs text-gray-500 mt-1">Optional. Format .pdf, max 10MB.</p>
                             </div>
                         )}
 
-                        {/* 🔑 Konfirmasi Nama (Audit Trail/Pencegahan Error) */}
-                        <div className="space-y-1">
-                            <Label htmlFor="confirmationName">To confirm, type candidate name: "{candidateName}"</Label>
+                        {/* CONFIRMATION NAME */}
+                        <div className="space-y-2"> 
+                            {/* space-y-2 memberikan jarak vertikal antar elemen di dalam div ini */}
+                            <Label htmlFor="confirmationName" className="block text-sm font-medium">
+                                To confirm, type candidate name: "{candidateName}"
+                            </Label>
                             <Input 
                                 id="confirmationName"
                                 placeholder={`Type '${candidateName}' to confirm...`}
@@ -141,18 +142,17 @@ export function StatusModal({
                     </div>
 
 
-                    {/* 👇 PERBAIKAN DI DialogFooter 👇 */}
                     <DialogFooter className="flex flex-row justify-end space-x-3 pt-4">
-                        {/* 1. Confirm Button (Kiri, Hijau/Merah) */}
+                        {/* Confirm Button */}
                         <Button 
                             type="submit" 
-                            className={`px-6 ${buttonClass}`} // Tambah padding horizontal untuk proporsional
+                            className={`px-6 ${buttonClass}`} 
                             disabled={!form.formState.isValid} 
                         >
                             Confirm & {actionText} 
                         </Button>
                         
-                        {/* 2. Cancel Button (Kanan, Outline) */}
+                        {/* Cancel Button */}
                         <Button type="button" variant="outline" onClick={onClose} className="px-6">
                             Cancel
                         </Button>
