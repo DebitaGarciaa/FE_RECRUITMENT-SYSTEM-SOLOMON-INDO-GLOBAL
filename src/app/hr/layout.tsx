@@ -9,20 +9,22 @@ export default function HRLayout({
   children: React.ReactNode;
 }) {
   return (
-    // 1. CONTAINER UTAMA: Mencegah scroll di seluruh layar.
+    // 1. CONTAINER UTAMA: Tetap h-screen dan overflow-x-hidden
     <div className="flex min-h-screen w-full bg-blue-50 font-sans overflow-x-hidden">
       
-      {/* 2. SIDEBAR (STICKY)
-          Penambahan: overflow-x-hidden untuk mencegah konten di dalam sidebar menyebabkan scroll horizontal.
-      */}
+      {/* 2. SIDEBAR (STICKY & H-SCREEN) */}
       <aside className="w-64 shrink-0 sticky top-0 h-screen overflow-y-auto overflow-x-hidden border-r border-gray-200 bg-white z-30">
-        <SidebarAdmin />
+        <div className="flex flex-col h-full py-6"> 
+          <SidebarAdmin />
+        </div>
       </aside>
 
-      {/* 3. KONTEN UTAMA
-          min-w-0: Penting untuk memastikan elemen flex-1 dapat menyusut dan tidak memicu overflow.
+      {/* 3. KONTEN UTAMA (REVISI KRITIS SCROLL) */}
+      {/* FIX: Tambahkan h-screen. Ini membatasi tinggi seluruh area konten 
+        (termasuk padding) agar tingginya maksimal setinggi layar.
+        Karena PageTalentPool menggunakan flex-1, ia akan mengisi ruang yang dibatasi ini.
       */}
-      <main className="flex-1 flex flex-col min-w-0">
+      <main className="flex-1 flex flex-col min-w-0 h-screen"> 
         {children}
       </main>
       
