@@ -7,15 +7,17 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner'; 
 
-// HAPUS IMPORT SIDEBAR KARENA SUDAH DI-HANDLE LAYOUT
-// import SidebarAdmin from '@/components/custom/sidebar-admin'; 
+// [REVISI] Impor GenerateReportModal dari path yang dikonfirmasi
+import { GenerateReportModal } from '@/modules/hr/dashboard/components/generate-report-modal'; 
 
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge'; 
+
+// IMPORT SHADCN TABLE
 import {
   Table, 
   TableBody, 
@@ -24,6 +26,7 @@ import {
   TableHeader, 
   TableRow,
 } from "@/components/ui/table"; 
+
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -38,7 +41,6 @@ import { JobDetailsModal } from './components/job-details-modal';
 
 const STATUS_OPTIONS = ['Open', 'Closed', 'Draft'];
 
-// SINKRONISASI DATA MASTER (Agar filter sesuai dengan input form baru)
 const MASTER_JOB_DATA = [
   { division: 'FINANCE ACCOUNTING TAX', positions: ['Finance Manager', 'Finance Staff'] },
   { division: 'CREATIVE & BRAND', positions: ['Brand & Creative Manager', 'Content Creator Lead', 'Content Creator', 'Graphic Design Lead', 'Graphic Designer', 'Copywriter', 'Socmed Specialist', 'Brand Activation'] },
@@ -80,8 +82,12 @@ export function JobPostManagement() {
   const [reopenDialog, setReopenDialog] = React.useState<{isOpen: boolean, job: JobVacancy | null}>({isOpen: false, job: null});
   const [resetQuota, setResetQuota] = React.useState(true); 
 
-  const [selectedDivision, setSelectedDivision] = React.useState<string>('');
-  const [selectedPosition, setSelectedPosition] = React.useState<string>('');
+  // [REVISI] State untuk mengontrol Modal Laporan
+  const [isReportModalOpen, setIsReportModalOpen] = React.useState(false); 
+
+  // STATE FILTER TERPISAH (PENTING AGAR SEARCH TIDAK KONFLIK)
+  const [selectedDivision, setSelectedDivision] = React.useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = React.useState<string>('all'); 
   const [searchQuery, setSearchQuery] = React.useState<string>(''); 
 
   React.useEffect(() => {
@@ -99,6 +105,13 @@ export function JobPostManagement() {
       setJobRows([]);
     }
   }, []);
+
+  // [REVISI] Handler untuk membuka Modal Laporan
+  function handleGenerateReport() {
+      // PENTING: Jika tombol masih tidak berfungsi, 
+      // cek apakah ada event propagation stop/prevent di parent element tombol ini.
+      setIsReportModalOpen(true);
+  }
 
   function formatDate(dateString?: string) {
     if (!dateString) return '-';
@@ -183,23 +196,39 @@ export function JobPostManagement() {
     setIsViewModalOpen(true);
   }
 
+  // NAVIGASI EDIT (PENTING: Mengirim jobId ke URL)
   function handleEdit(id: number) {
     router.push(`/hr/jobs/new?jobId=${id}`); 
   }
 
+  const getPageTitle = () => {
+    if (currentTab === 'draft') return 'Draft Jobs';
+    if (currentTab === 'closed') return 'Closed Jobs';
+    if (currentTab === 'active') return 'Active Jobs';
+    return 'Job Post Management'; 
+  }
+
+  // LOGIKA FILTER YANG DIPERBAIKI
   const filteredData = jobRows.filter((job) => {
+    // 1. Filter Division
     const matchDivision = selectedDivision && selectedDivision !== 'all' ? job.category === selectedDivision : true;
-    const matchPosition = selectedPosition && selectedPosition !== 'all' ? job.position === selectedPosition : true;
     
+    // 2. Filter Tab (Dari URL)
     let matchTab = true;
     if (currentTab === 'draft') matchTab = job.status === 'Draft';
     else if (currentTab === 'closed') matchTab = job.status === 'Closed';
     else if (currentTab === 'active') matchTab = job.status === 'Open'; 
 
+    // 3. Filter Status (Dari Dropdown)
+    const matchStatusFilter = selectedStatus && selectedStatus !== 'all' 
+        ? job.status?.toLowerCase() === selectedStatus.toLowerCase() 
+        : true;
+
+    // 4. Filter Search Query (Dari Input Ketikan)
     const searchLower = searchQuery.toLowerCase();
     const matchSearch = job.position.toLowerCase().includes(searchLower) || job.category.toLowerCase().includes(searchLower);
 
-    return matchDivision && matchPosition && matchTab && matchSearch;
+    return matchDivision && matchTab && matchStatusFilter && matchSearch;
   });
 
   const renderHiredQuota = (hired: number = 0, quotaStr?: string) => {
@@ -230,13 +259,30 @@ export function JobPostManagement() {
     }
   };
 
+  // Custom Trigger agar ukurannya full width dan konsisten
+  const FilterTrigger = ({ label, placeholder }: { label: string, placeholder?: string }) => (
+    <SelectTrigger className="h-10 text-sm bg-white border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors rounded-md shadow-sm px-3 w-full focus:ring-0 focus:ring-offset-0">
+        <div className="flex items-center gap-2 w-full truncate">
+          <span className="text-gray-500 font-normal shrink-0">{label}:</span>
+          <span className="truncate text-gray-900 font-medium block flex-1 text-left">
+              <SelectValue placeholder={placeholder || "All"} />
+          </span>
+        </div>
+    </SelectTrigger>
+  );
+
   return (
-    // HAPUS WRAPPER SIDEBAR LAMA
-    // Gunakan p-6 atau p-8 untuk memberi jarak dari sidebar Layout
     <div className="flex flex-col h-full p-6 md:p-8 w-full max-w-[1600px] mx-auto space-y-6">
         
         {/* --- MODALS --- */}
         <JobDetailsModal isOpen={isViewModalOpen} onClose={() => setIsViewModalOpen(false)} jobData={currentJob} />
+        
+        {/* [REVISI] Tambahkan GenerateReportModal */}
+        <GenerateReportModal 
+            isOpen={isReportModalOpen} 
+            onClose={() => setIsReportModalOpen(false)} 
+            reportType="JobPost" // Prop ini kini didukung oleh generate-report-modal.tsx
+        />
         
         <Dialog open={reopenDialog.isOpen} onOpenChange={(open) => !open && setReopenDialog({isOpen: false, job: null})}>
           <DialogContent className="sm:max-w-md">
@@ -275,11 +321,18 @@ export function JobPostManagement() {
         </DialogContent>
         </Dialog>
 
-        {/* HEADER & FILTERS */}
+        {/* HEADER & ACTIONS */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Job Post Management</h1>
+            <div>
+                <h1 className="text-3xl font-bold text-slate-900 tracking-tight">{getPageTitle()}</h1>
+                <p className="text-gray-600 mt-1">Create, edit, and manage {currentTab || 'all'} company job vacancies.</p>
+            </div>
             <div className="flex items-center gap-3">
-                <Button variant="outline" className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 gap-2">
+                <Button 
+                    variant="outline" 
+                    className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 gap-2"
+                    onClick={handleGenerateReport} // Tombol yang memicu state isReportModalOpen
+                >
                     <FileText className="h-4 w-4" />
                     Generate Report
                 </Button>
@@ -292,43 +345,41 @@ export function JobPostManagement() {
             </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center gap-3">
-            <div className="relative w-full md:w-auto">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-gray-400" />
-              </div>
+        {/* --- FILTER TOOLBAR (FULL WIDTH & SAME SIZE) --- */}
+        <div className="flex items-center gap-4 w-full">
+            
+            {/* 1. Search Input */}
+            <div className="relative flex-1">
               <Input 
-                placeholder="" 
-                className="pl-9 w-full md:w-[50px] focus:w-[200px] transition-all duration-300 bg-white border-gray-200" 
+                placeholder="Search jobs..." 
+                className="pl-9 h-10 w-full bg-white border-gray-200 transition-all rounded-md shadow-sm focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-blue-500" 
                 value={searchQuery} 
                 onChange={(e) => setSearchQuery(e.target.value)} 
-                title="Search jobs"
               />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             </div>
-            <Select onValueChange={(val) => { setSelectedDivision(val); setSelectedPosition('all'); }}>
-              <SelectTrigger className="w-full md:min-w-[200px] flex-1 bg-white border-gray-200 text-gray-600">
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-500">Division:</span>
-                    <SelectValue placeholder="All" />
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                {MASTER_JOB_DATA.map(d => (<SelectItem key={d.division} value={d.division}>{d.division}</SelectItem>))}
-              </SelectContent>
-            </Select>
-            <Select onValueChange={(val) => setSearchQuery(val === 'all' ? '' : val)}> 
-              <SelectTrigger className="w-full md:min-w-[150px] flex-1 bg-white border-gray-200 text-gray-600">
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-500">Status:</span>
-                    <SelectValue placeholder="All" />
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                {STATUS_OPTIONS.map(status => (<SelectItem key={status} value={status.toLowerCase()}>{status}</SelectItem>))}
-              </SelectContent>
-            </Select>
+            
+            {/* 2. Division Filter */}
+            <div className="flex-1">
+                <Select value={selectedDivision} onValueChange={setSelectedDivision}>
+                  <FilterTrigger label="Division" />
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    {MASTER_JOB_DATA.map(d => (<SelectItem key={d.division} value={d.division}>{d.division}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+            </div>
+
+            {/* 3. Status Filter (Menggunakan setSelectedStatus agar tidak menimpa Search) */}
+            <div className="flex-1">
+                <Select value={selectedStatus} onValueChange={setSelectedStatus}> 
+                  <FilterTrigger label="Status" />
+                  <SelectContent>
+                    <SelectItem value="all">All</SelectItem>
+                    {STATUS_OPTIONS.map(status => (<SelectItem key={status} value={status.toLowerCase()}>{status}</SelectItem>))}
+                  </SelectContent>
+                </Select>
+            </div>
         </div>
 
         {/* --- TABLE CONTAINER --- */}
@@ -395,7 +446,7 @@ export function JobPostManagement() {
                               <DropdownMenuItem onClick={() => handleView(row)}><Users className="mr-2 h-4 w-4" /> View Applicants</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleEdit(row.id)}><Edit className="mr-2 h-4 w-4" /> Edit Job Post</DropdownMenuItem>
                               {row.status === 'Draft' && (
-                                 <DropdownMenuItem onClick={() => handlePublish(row.id)} className="text-green-600 focus:text-green-700"><UploadCloud className="mr-2 h-4 w-4" /> Publish Job Post</DropdownMenuItem>
+                                   <DropdownMenuItem onClick={() => handlePublish(row.id)} className="text-green-600 focus:text-green-700"><UploadCloud className="mr-2 h-4 w-4" /> Publish Job Post</DropdownMenuItem>
                               )}
                               {row.status === 'Open' && (
                                 <DropdownMenuItem onClick={() => handleClose(row.id)} className="text-orange-600 focus:text-orange-700"><Lock className="mr-2 h-4 w-4" /> Change Status to Closed</DropdownMenuItem>

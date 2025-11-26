@@ -20,18 +20,44 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 
+// [REVISI] Definisikan Tipe Props agar siap menerima reportType
+// Tipe ini harus sesuai dengan apa yang dikirim dari JobPostManagement.tsx
 interface GenerateReportModalProps {
   isOpen: boolean;
   onClose: () => void;
+  reportType: string; // Menambahkan reportType sebagai string (atau 'JobPost' | 'Candidates' etc.)
 }
 
-export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProps) {
+export function GenerateReportModal({ isOpen, onClose, reportType }: GenerateReportModalProps) {
+  // Tambahkan state lokal jika diperlukan untuk filter
+  const [selectedJobPost, setSelectedJobPost] = React.useState('all');
+  const [selectedDateRange, setSelectedDateRange] = React.useState('30days');
+  const [selectedStatus, setSelectedStatus] = React.useState('all');
+
+  // Contoh fungsi untuk menentukan judul dinamis
+  const getModalTitle = () => {
+    if (reportType === 'JobPost') {
+      return 'Generate Job Post Report';
+    }
+    // Jika ada tipe lain di masa depan, tambahkan di sini
+    return 'Generate Recruitment Report'; 
+  };
+
+  const handleGenerate = () => {
+    // Implementasi logika generate/export data di sini
+    console.log(`Generating report for type: ${reportType}`);
+    console.log(`Filters: Job Post=${selectedJobPost}, Range=${selectedDateRange}, Status=${selectedStatus}`);
+    // Setelah selesai, tutup modal
+    onClose();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[500px] bg-white">
         <DialogHeader>
+          {/* [REVISI] Menggunakan fungsi getModalTitle untuk judul dinamis */}
           <DialogTitle className="text-xl font-bold text-gray-900">
-            Generate Recruitment Report
+            {getModalTitle()}
           </DialogTitle>
           <DialogDescription className="text-gray-500 mt-1.5">
             Pilih kriteria untuk mengekspor data pelamar sebagai file Excel (.xlsx).
@@ -44,7 +70,7 @@ export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProp
             <Label htmlFor="job-post" className="text-sm font-semibold text-gray-700">
               Job Post
             </Label>
-            <Select defaultValue="all">
+            <Select defaultValue={selectedJobPost} onValueChange={setSelectedJobPost}>
               <SelectTrigger id="job-post" className="h-10">
                 <SelectValue placeholder="Select Job Post" />
               </SelectTrigger>
@@ -62,7 +88,7 @@ export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProp
             <Label htmlFor="date-range" className="text-sm font-semibold text-gray-700">
               Date Range
             </Label>
-            <Select defaultValue="30days">
+            <Select defaultValue={selectedDateRange} onValueChange={setSelectedDateRange}>
               <SelectTrigger id="date-range" className="h-10">
                 <SelectValue placeholder="Select Date Range" />
               </SelectTrigger>
@@ -80,7 +106,7 @@ export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProp
             <Label htmlFor="status" className="text-sm font-semibold text-gray-700">
               Applicant Status
             </Label>
-            <Select defaultValue="all">
+            <Select defaultValue={selectedStatus} onValueChange={setSelectedStatus}>
               <SelectTrigger id="status" className="h-10">
                 <SelectValue placeholder="Select Status" />
               </SelectTrigger>
@@ -95,7 +121,6 @@ export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProp
           </div>
         </div>
 
-        {/* PERBAIKAN DI SINI: Mengubah gap-2 sm:gap-0 menjadi gap-2 sm:gap-3 */}
         <DialogFooter className="gap-2 sm:gap-3 sm:justify-end flex-col sm:flex-row">
           <Button 
             variant="outline" 
@@ -104,7 +129,10 @@ export function GenerateReportModal({ isOpen, onClose }: GenerateReportModalProp
           >
             Cancel
           </Button>
-          <Button className="bg-[#0F172A] hover:bg-[#1E293B] text-white gap-2 w-full sm:w-auto">
+          <Button 
+            onClick={handleGenerate} // Panggil fungsi generate
+            className="bg-[#0F172A] hover:bg-[#1E293B] text-white gap-2 w-full sm:w-auto"
+          >
             <Download className="h-4 w-4" />
             Generate & Download
           </Button>
