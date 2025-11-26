@@ -11,14 +11,30 @@ import {
   Plus
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-// Pastikan path import ini sesuai dengan struktur foldermu
-import SidebarAdmin from '@/components/custom/sidebar-admin'; 
+import dynamic from 'next/dynamic'; // Import dynamic untuk mengatasi Hydration Mismatch
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { GenerateReportModal } from './components/generate-report-modal';
+import { GenerateReportModal } from './components/generate-report-modal'; 
+// Hapus import ApplicationsTrendChart yang lama, diganti dengan dynamic import di bawah
 
-// Import Chart Component yang baru dibuat
-import { ApplicationsTrendChart } from './components/applications-trend-chart';
+// --- FIX HYDRATION MISMATCH ---
+// Komponen ChartContainer sering menghasilkan ID yang berbeda di server dan client.
+// Menggunakan dynamic import dengan ssr: false memaksa rendering hanya di client.
+const ApplicationsTrendChart = dynamic(
+  () => import('./components/applications-trend-chart').then(mod => mod.ApplicationsTrendChart),
+  { 
+    ssr: false, 
+    loading: () => (
+      <Card className="border-none shadow-sm h-full">
+        <CardContent className="flex items-center justify-center h-[300px]">
+          <p className="text-gray-500">Loading Application Trend Chart...</p>
+        </CardContent>
+      </Card>
+    )
+  }
+);
+// --- END FIX HYDRATION MISMATCH ---
 
 // --- MOCK DATA ---
 const RECENT_APPLICANTS = [
@@ -33,13 +49,8 @@ export default function DashboardPage() {
   const [isReportModalOpen, setIsReportModalOpen] = React.useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-blue-50">
-      
-      {/* SIDEBAR - Fixed & Consistent */}
-      <SidebarAdmin />
-
-      {/* MAIN CONTENT */}
-      <main className="flex-1 overflow-y-auto p-8">
+    <> 
+      <div className="p-8"> 
         <div className="space-y-6 max-w-7xl mx-auto">
           
           {/* 1. HEADER SECTION */}
@@ -49,7 +60,6 @@ export default function DashboardPage() {
               <p className="text-gray-500 text-sm mt-1">Track your hiring metrics and performance</p>
             </div>
             <div className="flex gap-3">
-              {/* BUTTON COLOR FIX: Changed from bg-green-500 to bg-blue-600 */}
               <Button 
                 className="bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-sm transition-all"
                 onClick={() => router.push('/hr/jobs/new')}
@@ -126,18 +136,17 @@ export default function DashboardPage() {
           {/* 3. CHARTS SECTION */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
-            {/* NEW SHADCN CHART COMPONENT */}
+            {/* APLIKASI TREND CHART (Dynamic Import) */}
             <div className="lg:col-span-2">
                <ApplicationsTrendChart />
             </div>
 
-            {/* Donut Chart: Applicant Funnel (Masih pakai yang lama sementara atau buat komponen terpisah juga) */}
+            {/* Donut Chart: Applicant Funnel */}
             <Card className="border-none shadow-sm">
               <CardHeader>
                 <CardTitle className="text-base font-bold text-gray-800">Applicant Funnel</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col items-center justify-center">
-                {/* Custom CSS Donut Chart (Sebaiknya dipisah ke _components juga nanti) */}
                 <div className="relative w-48 h-48 mt-2">
                   <svg viewBox="0 0 36 36" className="w-full h-full rotate-[-90deg]">
                     <path className="text-blue-100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="4" />
@@ -147,7 +156,6 @@ export default function DashboardPage() {
                     <path className="text-green-500" strokeDasharray="20, 100" strokeDashoffset="-80" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="4" />
                   </svg>
                 </div>
-
                 {/* Legend */}
                 <div className="w-full mt-6 space-y-3 text-sm">
                   <div className="flex justify-between items-center">
@@ -219,13 +227,14 @@ export default function DashboardPage() {
           </Card>
 
         </div>
-      </main>
+      </div>
 
       {/* MODAL COMPONENT */}
       <GenerateReportModal 
         isOpen={isReportModalOpen} 
         onClose={() => setIsReportModalOpen(false)} 
+        reportType={'DASHBOARD_SUMMARY'} 
       />
-    </div>
+    </>
   );
 }
