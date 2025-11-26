@@ -1,5 +1,6 @@
 import React from 'react';
-// Pastikan path import ini benar sesuai lokasi file Anda di branch ini
+
+// Sesuaikan path import ini dengan lokasi komponen SidebarAdmin Anda
 import SidebarAdmin from '@/components/custom/sidebar-admin'; 
 
 export default function HRLayout({
@@ -8,22 +9,18 @@ export default function HRLayout({
   children: React.ReactNode;
 }) {
   return (
-    // 1. CONTAINER UTAMA
-    // Gunakan 'min-h-screen' (bukan h-screen) agar tinggi mengikuti konten.
-    // 'bg-blue-50' agar konsisten dengan halaman Candidates yang Anda buat.
-    <div className="flex min-h-screen w-full bg-blue-50 font-sans">
+    // 1. CONTAINER UTAMA: Mencegah scroll di seluruh layar.
+    <div className="flex min-h-screen w-full bg-blue-50 font-sans overflow-x-hidden">
       
       {/* 2. SIDEBAR (STICKY)
-          'sticky top-0 h-screen': Kunci sidebar agar tetap diam saat layar discroll.
-          'overflow-y-auto': Sidebar bisa discroll sendiri jika menu-nya panjang.
+          Penambahan: overflow-x-hidden untuk mencegah konten di dalam sidebar menyebabkan scroll horizontal.
       */}
-      <aside className="w-64 shrink-0 sticky top-0 h-screen border-r border-gray-200 bg-white z-30 overflow-y-auto">
+      <aside className="w-64 shrink-0 sticky top-0 h-screen overflow-y-auto overflow-x-hidden border-r border-gray-200 bg-white z-30">
         <SidebarAdmin />
       </aside>
 
-      {/* 3. KONTEN
-          'flex-1': Mengambil sisa lebar.
-          JANGAN pakai 'overflow-y-auto' di sini. Biarkan scrollbar browser yang bekerja.
+      {/* 3. KONTEN UTAMA
+          min-w-0: Penting untuk memastikan elemen flex-1 dapat menyusut dan tidak memicu overflow.
       */}
       <main className="flex-1 flex flex-col min-w-0">
         {children}
