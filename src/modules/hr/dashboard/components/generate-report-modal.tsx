@@ -139,5 +139,4 @@ export function GenerateReportModal({ isOpen, onClose, reportType }: GenerateRep
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
+  );}
