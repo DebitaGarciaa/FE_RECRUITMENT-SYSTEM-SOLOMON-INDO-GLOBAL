@@ -4,8 +4,9 @@ import * as React from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { VerifyCodeSchema, TVerifyCodeSchema } from '@/schemas/auth.schema'; 
+import { useVerifyOtp, useResendOtp } from '@/hooks/useAuthActions'; 
+import { useRouter } from 'next/navigation'; 
 
-// Import komponen UI
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -21,12 +22,22 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Loader2 } from 'lucide-react';
 
 export function VerifyOtpForm({ email }: { email?: string }) { 
+  const router = useRouter();
+  const { verifyOtpCode } = useVerifyOtp();
+  const { resendOtpCode } = useResendOtp(); 
+  
+  const [isResending, setIsResending] = React.useState(false);
+
+  const [timer, setTimer] = React.useState(60); 
+  const [isTimerActive, setIsTimerActive] = React.useState(true);
+
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<TVerifyCodeSchema>({
     resolver: zodResolver(VerifyCodeSchema),
     defaultValues: {
@@ -34,9 +45,16 @@ export function VerifyOtpForm({ email }: { email?: string }) {
     },
   });
 
-  // Logika Timer
-  const [timer, setTimer] = React.useState(59);
-  const [isTimerActive, setIsTimerActive] = React.useState(true);
+  const onSubmit = async (values: TVerifyCodeSchema) => {
+    if (!email) {
+        alert("Email tidak ditemukan. Silakan register ulang.");
+        return;
+    }
+    await verifyOtpCode({
+      email: email, 
+      otp_code: values.otpCode
+    });
+  };
 
   React.useEffect(() => {
     if (!isTimerActive) return;
@@ -52,29 +70,31 @@ export function VerifyOtpForm({ email }: { email?: string }) {
     return () => clearInterval(intervalId);
   }, [timer, isTimerActive]);
 
-  const handleResendCode = () => {
-    // TODO: Tambahkan logic untuk kirim ulang API OTP di sini
-    console.log("Resending OTP...");
-    setTimer(59);
-    setIsTimerActive(true);
-  };
-  // Logika Timer Selesai
+  const handleResendCode = async () => {
+    if (!email) return;
 
-  function onSubmit(values: TVerifyCodeSchema) {
-    // TODO: Implement OTP verification logic (API call)
-    console.log(values);
-    // Contoh: Asumsi sukses, lanjut ke login
-    // router.push('/login'); 
-  }
+    setIsResending(true); 
+    try {
+        console.log("Memanggil API Resend OTP...");
+        
+        await resendOtpCode(email);
+
+        setTimer(60); 
+        setIsTimerActive(true);
+
+    } catch (error) {
+        console.error("Gagal resend:", error);
+    } finally {
+        setIsResending(false); 
+    }
+  };
 
   return (
-    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
     <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       <CardHeader className="text-center p-0">
         <CardTitle className="text-3xl font-bold">Verify Your Email</CardTitle>
         <CardDescription className="text-gray-600 pt-2">
           we've sent a 6-digit code to{' '}
-          {/* Ubah text-white menjadi text-gray-900 agar kontras */}
           <span className="font-bold text-gray-900">{email || 'your email'}</span>. 
           <br />
           Enter the code below.
@@ -95,7 +115,6 @@ export function VerifyOtpForm({ email }: { email?: string }) {
                   maxLength={6}
                   {...field}
                 >
-                  {/* Styling InputOTPGroup dihilangkan, biarkan default Shadcn/Tailwind agar rapi */}
                   <InputOTPGroup> 
                     <InputOTPSlot index={0} />
                     <InputOTPSlot index={1} />
@@ -116,32 +135,38 @@ export function VerifyOtpForm({ email }: { email?: string }) {
             )}
           </div>
 
-          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 shadow-md">
-            Verify & Create Account
+          <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 shadow-md" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4 mr-2" /> : "Verify & Create Account"}
           </Button>
         </CardContent>
       </form>
 
       <CardFooter className="flex-col p-0 pt-8">
         <div className="flex justify-between text-sm w-full">
-          {/* Link Resend Code */}
-          <div className="text-gray-600">
+          <div className="text-gray-600 flex items-center">
             Not receiving the code?
             <Button
               variant="link"
               type="button"
-              className="p-1 h-auto text-blue-600 disabled:text-gray-500 disabled:no-underline"
+              className="p-1 h-auto text-blue-600 disabled:text-gray-400 disabled:no-underline ml-1"
               onClick={handleResendCode}
-              disabled={isTimerActive} // Tombol disable saat timer jalan
+              disabled={isTimerActive || isResending} 
             >
-              Resend Code {isTimerActive && `(00:${timer < 10 ? '0' : ''}${timer})`}
+              {isResending ? (
+                  <span className="flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" /> Sending...</span>
+              ) : (
+                  <>Resend Code {isTimerActive && `(00:${timer < 10 ? '0' : ''}${timer})`}</>
+              )}
             </Button>
           </div>
-          {/* Link Back */}
           <div className="text-gray-600">
             Wrong email?
-            {/* Link diubah ke warna biru branding */}
-            <Button variant="link" type="button" className="p-1 h-auto text-blue-600">
+            <Button 
+                variant="link" 
+                type="button" 
+                className="p-1 h-auto text-blue-600"
+                onClick={() => router.push('/register')} 
+            >
               Back
             </Button>
           </div>

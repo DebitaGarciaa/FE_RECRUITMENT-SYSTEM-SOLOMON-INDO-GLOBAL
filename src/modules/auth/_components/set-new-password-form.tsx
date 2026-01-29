@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { SetNewPasswordSchema, TSetNewPasswordSchema } from '@/schemas/auth.schema';
 
-// Import komponen UI
+
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/custom/password-input';
@@ -18,9 +18,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// HAPUS: import alert() yang dilarang
-
-// Terima 'email' dan 'code' sebagai props
 export function SetNewPasswordForm({
   email,
   code,
@@ -43,26 +40,21 @@ export function SetNewPasswordForm({
     },
   });
 
-  // Submit Handler
   function onSubmit(values: TSetNewPasswordSchema) {
-    // TODO: Panggil API untuk finalisasi reset password
     console.log({
       email: email,
       code: code,
       newPassword: values.newPassword,
     });
     
-    // GANTI ALERT dengan state success message
     setShowSuccess(true);
     
-    // Simulasi Redirect setelah 3 detik
     setTimeout(() => {
       router.push('/login');
     }, 3000);
   }
 
   return (
-    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
     <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       {showSuccess ? (
         <div className="text-center py-10 space-y-4">
@@ -96,7 +88,6 @@ export function SetNewPasswordForm({
                 )}
               </div>
 
-              {/* Confirm New Password Field */}
               <div className="space-y-2">
                 <Label htmlFor="confirmNewPassword" className="text-gray-700">Confirm New Password</Label>
                 <PasswordInput

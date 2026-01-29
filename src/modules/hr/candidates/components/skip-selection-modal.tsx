@@ -1,11 +1,10 @@
-// src/modules/hr/candidates/components/skip-stage-selection-modal.tsx
+//src/modules/hr/candidates/components/skip-selection-modal.tsx :
 'use client';
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
-// Tahapan hardcoded (sesuai konteks proyek)
 const SKIP_STAGES = [
     "DISC Test", "HR Interview", "IST Test", "User Interview", 
     "Offering", "Accepted"
@@ -15,7 +14,6 @@ interface SkipModalProps {
     isOpen: boolean;
     onClose: () => void;
     candidateName: string;
-    // Handler yang dipanggil saat tahap dipilih
     onStageSelect: (stage: string) => void; 
 }
 
@@ -37,7 +35,7 @@ export function SkipStageSelectionModal({ isOpen, onClose, candidateName, onStag
                             className="w-full justify-start"
                             onClick={() => {
                                 onClose();
-                                onStageSelect(stage); // Pindah ke Langkah 2: Konfirmasi
+                                onStageSelect(stage); 
                             }}
                         >
                             {stage}

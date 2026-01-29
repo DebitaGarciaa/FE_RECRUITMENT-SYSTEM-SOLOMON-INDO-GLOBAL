@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-// Import komponen form. (Path import disesuaikan dengan struktur folder Anda)
-import { NewJobForm } from '@/modules/hr/jobs/new-job-form'; 
-// Atau jika path Anda relatif: import { NewJobForm } from '../../../../modules/hr/jobs/new-job-form';
+import { NewJobForm } from '@/modules/hr/jobs/job-form-page'; 
 
 export const metadata: Metadata = {
   title: 'Post New Vacancy | HR Dashboard',
@@ -10,9 +8,6 @@ export const metadata: Metadata = {
 
 export default function NewJobPage() {
   return (
-    // HAPUS wrapper <div> dan <h1>.
-    // Langsung panggil komponen form saja.
-    // Form ini sudah membawa layout card, judul, dan padding-nya sendiri.
     <NewJobForm />
   );
 }

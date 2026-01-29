@@ -8,10 +8,9 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    // Background putih
     <div className="flex min-h-screen w-full items-center justify-center bg-white p-8">
       
-      {/* Memanggil Card form registrasi kita */}
+      {}
       <RegisterForm />
 
     </div>

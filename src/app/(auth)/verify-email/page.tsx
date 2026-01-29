@@ -6,17 +6,19 @@ export const metadata: Metadata = {
   description: 'Enter the 6-digit code sent to your email.',
 };
 
-// Next.js otomatis memberikan 'searchParams' ke halaman server
-export default function VerifyEmailPage({
+export default async function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: { email?: string }; // Tangkap 'email' dari URL
+  searchParams: Promise<{ email?: string }>; 
 }) {
+  
+  const params = await searchParams;
+  const email = params.email;
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-white p-8">
 
-      {/* Teruskan email-nya sebagai 'prop' ke komponen form */}
-      <VerifyOtpForm email={searchParams.email} />
+      {}
+      <VerifyOtpForm email={email} />
 
     </div>
   );

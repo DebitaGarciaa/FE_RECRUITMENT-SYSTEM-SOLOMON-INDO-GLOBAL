@@ -1,4 +1,4 @@
-import InpitIstTest from '@/modules/hr/candidates/input-ist-test'
+import InpitIstTest from '@/modules/hr/candidates/test-input/input-ist-test'
 
 export default function Page() {
 	return <InpitIstTest />

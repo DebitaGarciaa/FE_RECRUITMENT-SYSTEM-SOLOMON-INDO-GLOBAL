@@ -3,13 +3,16 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Home, Users, ClipboardList, LogOut, Settings, ChevronDown, Briefcase } from 'lucide-react';
+import { Home, Users, ClipboardList, Settings, ChevronDown, Briefcase } from 'lucide-react';
+
+// IMPORT KOMPONEN LOGOUT (Relatif karena satu folder)
+import { LogoutButton } from './logout-button';
 
 export default function SidebarAdmin() {
   const pathname = usePathname(); 
 
-  // Dashboard aktif jika path-nya persis '/hr/dashboard'
   const isDashboardActive = pathname === '/hr/dashboard';
+  const isProfileActive = pathname?.startsWith('/hr/setting');
 
   return (
     <aside className="w-64 h-full bg-white border-r flex flex-col flex-shrink-0 z-30">
@@ -23,10 +26,8 @@ export default function SidebarAdmin() {
         </div>
       </div>
 
-      {/* SCROLLABLE MENU AREA */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1 custom-scrollbar">
         
-        {/* 1. DASHBOARD MENU */}
         <Link 
           href="/hr/dashboard" 
           className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-200 group mb-2
@@ -39,13 +40,10 @@ export default function SidebarAdmin() {
           <span className="text-sm">Dashboard</span>
         </Link>
 
-        {/* 2. APPLICANTS MENU (Dropdown) */}
         <ApplicantsMenu />
         
-        {/* 3. JOB POSTS MENU (Dropdown) */}
         <JobPostsMenu />
         
-        {/* 4. TALENT POOL MENU */}
         <Link 
           href="/hr/talent-pool" 
           className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-200 group mt-1
@@ -59,32 +57,38 @@ export default function SidebarAdmin() {
         </Link>
       </div>
 
-      {/* FOOTER (SETTINGS & LOGOUT) */}
       <div className="p-4 border-t bg-gray-50/50">
-        <Link href="#" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-white hover:shadow-sm text-sm text-gray-600 transition-all mb-1">
-          <Settings className="h-4.5 w-4.5 text-gray-400" /> Account Settings
+        
+        <Link 
+          href="/hr/setting" 
+          className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-all mb-1 group
+            ${isProfileActive 
+                ? 'bg-white text-blue-700 font-medium shadow-sm ring-1 ring-gray-200' 
+                : 'text-gray-600 hover:bg-white hover:shadow-sm hover:text-gray-900'
+            }`}
+        >
+          <Settings className={`h-4.5 w-4.5 transition-colors ${isProfileActive ? 'text-blue-700' : 'text-gray-400 group-hover:text-gray-600'}`} /> 
+          Account Settings
         </Link>
-        <button className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-red-50 text-sm text-red-600 w-full text-left transition-colors font-medium hover:shadow-sm">
-          <LogOut className="h-4.5 w-4.5" /> Logout
-        </button>
+
+        {/* --- TOMBOL LOGOUT SEKARANG PANGGIL KOMPONEN SAJA --- */}
+        <LogoutButton />
+
       </div>
     </aside>
   );
 }
 
-// --- KOMPONEN DROPDOWN DIPERBAIKI STYLINGNYA ---
 
 function ApplicantsMenu() {
     const searchParams = useSearchParams();
     const view = searchParams?.get('view') || 'new';
     const pathname = usePathname();
     
-    // Logika sudah benar: Aktif jika path diawali dengan /hr/candidates
     const isCandidatesPage = pathname?.startsWith('/hr/candidates');
     const [open, setOpen] = React.useState(true);
 
     const linkClass = (v: string) => {
-      // Sub-menu hanya aktif jika view cocok DAN kita persis di halaman list (bukan detail)
       const isExactPage = pathname === '/hr/candidates';
       const isActive = isExactPage && view === v;
       return `block rounded-md px-3 py-2 text-sm ml-9 transition-colors border-l-2 ${isActive ? 'border-blue-600 text-blue-700 bg-blue-50/50 font-medium' : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`;
@@ -96,7 +100,7 @@ function ApplicantsMenu() {
           onClick={() => setOpen((v) => !v)} 
           className={`flex items-center justify-between w-full px-3 py-2.5 rounded-md transition-all duration-200 group
             ${isCandidatesPage 
-                ? 'bg-blue-50 text-blue-700 font-medium shadow-sm'  // <--- PERBAIKAN DISINI: Tambah bg-blue-50
+                ? 'bg-blue-50 text-blue-700 font-medium shadow-sm'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
         >
@@ -107,7 +111,6 @@ function ApplicantsMenu() {
           <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </button>
         
-        {/* Animasi dropdown simpel */}
         {open && (
           <div className="mt-1 space-y-0.5 animate-in slide-in-from-top-1 duration-200">
             <Link href="/hr/candidates?view=all" className={linkClass('all')}>All Applicants</Link>
@@ -125,7 +128,6 @@ function JobPostsMenu() {
   const tab = searchParams?.get('tab') || 'all';
   const pathname = usePathname();
 
-  // Logika sudah benar: Aktif jika path diawali dengan /hr/jobs (termasuk /new, /edit)
   const isJobsPage = pathname?.startsWith('/hr/jobs');
   const [open, setOpen] = React.useState(true);
 
@@ -141,7 +143,7 @@ function JobPostsMenu() {
         onClick={() => setOpen(v => !v)} 
         className={`flex items-center justify-between w-full px-3 py-2.5 rounded-md transition-all duration-200 group
             ${isJobsPage 
-                ? 'bg-blue-50 text-blue-700 font-medium shadow-sm' // <--- PERBAIKAN DISINI: Tambah bg-blue-50
+                ? 'bg-blue-50 text-blue-700 font-medium shadow-sm' 
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
       >

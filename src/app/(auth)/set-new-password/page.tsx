@@ -6,18 +6,19 @@ export const metadata: Metadata = {
   description: 'Create a new password for your account.',
 };
 
-// Tangkap 'email' dan 'code' dari URL
-export default function SetNewPasswordPage({
+export default async function SetNewPasswordPage({
   searchParams,
 }: {
-  searchParams: { email?: string; code?: string };
+  searchParams: Promise<{ email?: string; otp_code?: string }>;
 }) {
+  
+  const params = await searchParams;
+
   return (
-    // Background putih
     <div className="flex min-h-screen w-full items-center justify-center bg-white p-8">
       
-      {/* Teruskan email dan code-nya sebagai props */}
-      <SetNewPasswordForm email={searchParams.email} code={searchParams.code} />
+      {}
+      <SetNewPasswordForm email={params.email} code={params.otp_code} />
 
     </div>
   );

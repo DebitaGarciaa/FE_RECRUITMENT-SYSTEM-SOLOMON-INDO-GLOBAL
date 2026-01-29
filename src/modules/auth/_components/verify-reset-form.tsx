@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { VerifyCodeSchema, TVerifyCodeSchema } from '@/schemas/auth.schema'; 
 
-// Import komponen UI
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -24,7 +23,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-// Terima 'email' sebagai prop
 export function VerifyResetForm({ email }: { email?: string }) {
   const router = useRouter();
   const {
@@ -38,7 +36,6 @@ export function VerifyResetForm({ email }: { email?: string }) {
     },
   });
 
-  // Logika Timer
   const [timer, setTimer] = React.useState(59);
   const [isTimerActive, setIsTimerActive] = React.useState(true);
 
@@ -54,23 +51,18 @@ export function VerifyResetForm({ email }: { email?: string }) {
   }, [timer, isTimerActive]);
 
   const handleResendCode = () => {
-    // TODO: Panggil API untuk kirim ulang reset code
     console.log("Resending Reset OTP...");
     setTimer(59);
     setIsTimerActive(true);
   };
 
-  // Submit Handler
   function onSubmit(values: TVerifyCodeSchema) {
-    // TODO: Panggil API untuk verifikasi reset code
     console.log(values);
     
-    // Asumsi sukses, kita pindah ke halaman 'Set Password'
     router.push(`/set-new-password?email=${email}&code=${values.otpCode}`);
   }
 
   return (
-    // FINAL CARD STYLE: Putih, Teks Hitam, Shadow, Rounded
     <Card className="w-full max-w-md bg-white text-gray-900 border shadow-2xl rounded-xl p-8">
       <CardHeader className="text-center p-0">
         <CardTitle className="text-3xl font-bold">Check Your Email</CardTitle>
@@ -94,7 +86,7 @@ export function VerifyResetForm({ email }: { email?: string }) {
                 <InputOTP
                   id="otp-input"
                   maxLength={6}
-                  pattern={REGEXP_ONLY_DIGITS} // Validasi hanya angka
+                  pattern={REGEXP_ONLY_DIGITS} 
                   {...field}
                 >
                   <InputOTPGroup>
@@ -125,7 +117,6 @@ export function VerifyResetForm({ email }: { email?: string }) {
 
       <CardFooter className="flex-col p-0 pt-8">
         <div className="flex justify-between text-sm w-full">
-          {/* Link Resend Code */}
           <div className="text-gray-600">
             Not receiving the code?
             <Button
@@ -138,7 +129,6 @@ export function VerifyResetForm({ email }: { email?: string }) {
               Resend Code {isTimerActive && `(00:${timer < 10 ? '0' : ''}${timer})`}
             </Button>
           </div>
-          {/* Link Back to Login */}
           <div className="text-gray-600">
             <Button variant="link" type="button" className="p-1 h-auto text-blue-600" onClick={() => router.push('/login')}>
               Back to Login

@@ -1,19 +1,31 @@
-// src/lib/axios.ts
-
 import Axios, { InternalAxiosRequestConfig } from 'axios';
 import { env } from './env'; 
-const API_BASE_URL = env.NEXT_PUBLIC_API_URL;
+
+const AUTH_TOKEN_KEY = "auth_token"; 
+
+export const getToken = () => {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem(AUTH_TOKEN_KEY) || sessionStorage.getItem(AUTH_TOKEN_KEY);
+  }
+  return null;
+};
+
 
 export const api = Axios.create({
-  baseURL: API_BASE_URL, 
+  baseURL: env.NEXT_PUBLIC_API_URL, 
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true, // Jika menggunakan cookie untuk auth
 });
+
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-
+    if (typeof window !== 'undefined') {
+      const token = getToken(); 
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return config;
   },
   (error) => {
@@ -21,14 +33,16 @@ api.interceptors.request.use(
   }
 );
 
-
 api.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
-    const status = error.response?.status;
-
+    if (error.response?.status === 401) {
+       console.warn("Unauthorized access - possible invalid token");
+    }
     return Promise.reject(error);
   }
 );
+
+export default api;
